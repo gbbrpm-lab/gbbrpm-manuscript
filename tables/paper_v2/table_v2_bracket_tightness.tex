@@ -8,7 +8,7 @@
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{lrrrrrr}
 \toprule
-Family & $|V|$ & $W_j$ (Mean $\pm$ SD) & $W_j$ (Med. [IQR]) & $R_j - T_j$ (Mean $\pm$ SD) & $R_j - \pi_j$ (Mean $\pm$ SD) & $\pi_j - T_j$ (Mean $\pm$ SD) \\
+Family & $|V|$ & $W_j$ (Mean $\pm$ SD) & $W_j$ (Med. [IQR]) & $R_j - T_j$ (Mean $\pm$ SD) & $R_j - \widehat{\pi}_j$ (Mean $\pm$ SD) & $\widehat{\pi}_j - T_j$ (Mean $\pm$ SD) \\
 \midrule
 Forward & 20 & 0.0509 $\pm$ 0.0170 & 0.0482 [0.0160] & 0.0308 $\pm$ 0.0102 & 0.0084 $\pm$ 0.0028 & 0.0223 $\pm$ 0.0080 \\
 Forward & 50 & 0.0540 $\pm$ 0.0116 & 0.0522 [0.0113] & 0.0142 $\pm$ 0.0054 & 0.0029 $\pm$ 0.0013 & 0.0112 $\pm$ 0.0042 \\
@@ -29,5 +29,5 @@ Pref. Att. & 250 & 0.1484 $\pm$ 0.0029 & 0.1493 [0.0034] & 0.0198 $\pm$ 0.0024 &
 \bottomrule
 \end{tabular}
 }
-\par\vspace{3pt}\parbox{0.98\linewidth}{\raggedright\scriptsize Statistics are computed over independent graph replicates ($n=20$ per family $\times$ size stratum; $n=240$ overall) after averaging across the 12 $(w, B)$ conditions on each topology.}
+\par\vspace{3pt}\parbox{0.98\linewidth}{\raggedright\scriptsize Statistics are computed over independent graph replicates ($n=20$ per family $\times$ size stratum; $n=240$ overall) after averaging across the 12 $(w, B)$ conditions on each topology; upper and lower slacks are estimated against the $N=100{,}000$-trial bit-packed Monte Carlo reference $\widehat{\pi}_j$.}
 \end{table}

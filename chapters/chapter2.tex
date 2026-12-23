@@ -154,7 +154,7 @@ single metric.
 
 Taken together, these studies establish two important points. First,
 prioritization is already a legitimate drainage-network task; the
-proposed contribution of the present study is therefore not the act of ranking nodes
+contribution of the present study is therefore not the act of ranking nodes
 or pipes. Second, the literature repeatedly augments topology with
 runoff, hydraulic relevance, storage/discharge capacity, edge
 vulnerability, siltation condition, or other operational information.
@@ -322,9 +322,9 @@ and examination of the resulting response and ranking behavior.
 \subsubsection{Close Mathematical and Risk-Architecture Precedents}
 \label{close-prior-art}
 
-Leaky noisy-OR provides a close background-plus-parent algebraic precedent.
-In an efficacy-parameter representation, its conditional probability
-has the form
+Leaky Noisy-OR provides a close background-plus-parent algebraic precedent
+\citep{pearl1988}. In an efficacy-parameter representation, its conditional
+probability has the form
 \[
 \Pr(Y=1\mid\mathbf{X}=\mathbf{x})
 =1-(1-\ell)\prod_{i:x_i=1}(1-p_i),
@@ -338,24 +338,24 @@ position, but it need not mean an unmodeled probabilistic cause.
 A forward index recursion using scalar upstream states is not
 automatically equivalent to Bayesian inference over correlated parents.
 
-RIPA is a close architectural precedent for propagating current total
-risk through multiplicative relation and context factors. Its published
-propagation and node aggregation rules are
+Risk Impact Pathway Analysis (RIPA) is a close architectural precedent for
+propagating current total risk through multiplicative relation and context
+factors. Its published propagation and node aggregation rules are
 \[
 \begin{aligned}
 R_{\mathrm{pro},ij}
-&=R_{\mathrm{total}}(i)(1-RE(i))(1-RE(j))LI(i,j)C(j),\\
+&=R_{\mathrm{total}}(i)(1-RE_i)(1-RE_j)LI(i,j)C(j),\\
 R_{\mathrm{total}}(j)
 &=R_0(j)+\sum_i R_{\mathrm{pro},ij}.
 \end{aligned}
 \eqtag{2-3}
 \]
-Here the factors represent resilience, linkage intensity, and receiver
-criticality \citep{faraji2026}. Current-state updating and multiplicative
-modifiers therefore already have direct risk-model precedents, as do
-dynamic causal weighting formulations in operational infrastructure
-domains \citep{wu2026}. Unlike additive RIPA, whose total risk can grow
-without upper bound under converging pathways, GBBRPM retains bounded
+Here the factors represent resilience ($RE$), linkage intensity ($LI$), and
+receiver criticality ($C$) \citep{faraji2026}. Current-state updating and
+multiplicative modifiers therefore already have direct risk-model precedents,
+as do dynamic causal weighting formulations in operational infrastructure
+domains \citep{wu2026}. Unlike additive RIPA, whose summation operator is not
+bounded to $[0,1]$ under converging pathways, GBBRPM retains bounded
 complement-product aggregation while decoupling raw domain indicators
 from the core propagation equation.
 
@@ -439,8 +439,6 @@ therefore be explicit before rankings can be compared
 \citep{simone2022,dastgir2023,meijer2023,zhang2025}.
 
 
-% \begin{quote}\textit{Table migration note: this comparison table was preserved separately in tables\_pending.tex and will be rebuilt cleanly in LaTeX before final submission.}\end{quote}
-
 \input{tables/table_ranking_approaches}
 
 
@@ -458,8 +456,6 @@ The following study-level comparison makes the progression from local
 condition assessment to structural, hybrid, risk-path, and learned
 hydraulic approaches explicit.
 
-
-% \begin{quote}\textit{Table migration note: this comparison table was preserved separately in tables\_pending.tex and will be rebuilt cleanly in LaTeX before final submission.}\end{quote}
 
 \input{tables/table_evidence_matrix}
 
@@ -499,7 +495,7 @@ complementary preliminary tools when full hydraulic simulation is more
 complex, data demanding, or computationally expensive.
 
 At the learned-surrogate end of the spectrum, \citet{zhang2024}
-develop a graph-neural-network surrogate for urban-drainage hydraulic
+develop a graph neural network (GNN) surrogate for urban-drainage hydraulic
 prediction. The model is trained against physics-based flow-routing
 outputs and predicts hydraulic variables for real-time use.
 Physics-guided mechanisms are included to improve prediction
@@ -557,8 +553,6 @@ variables. The final number of drainage-specific parameters should be
 determined from evidence, data availability, and validation rather than
 from an arbitrary target count \citep{simone2022,dastgir2023,zhang2024}.
 
-
-% \begin{quote}\textit{Table migration note: this comparison table was preserved separately in tables\_pending.tex and will be rebuilt cleanly in LaTeX before final submission.}\end{quote}
 
 \input{tables/table_parameter_patterns}
 
@@ -658,15 +652,19 @@ study adds a modular adapter-to-core formulation that decouples domain
 data extraction from three normalized core roles ($B_i, S_{ij}, \tau_{ij}
 \in [0,1]$) under fail-closed DAG and finiteness contracts across urban
 drainage, software dependency, and electrical distribution domains.
-Third, at the algorithmic and evaluative layer, the study specializes
-receiving-state cascade bounding into the ordered bracket
-$M_j \le T_j \le \pi_j \le R_j \le H_j$, introduces \emph{Two-Stage
-Deterministic Certified Top-$k$ Screening} (pruning provable IN and OUT
-sets via a global $O(|V|+|E|)$ pass of $[M_j,R_j]$ before computing
-target-specific $T_j$ solely on the uncertified boundary band
-$U_k^{(1)}$), introduces the zero-cost \emph{self-diagnosing bracket
-width} $W_j = R_j - M_j$, and builds an empirical shared-ancestry and
-accuracy--cost benchmark.
+Third, at the theoretical, algorithmic, and evaluative layer, the study
+specializes receiving-state cascade bounding into the ordered bracket
+$M_j \le T_j \le \pi_j \le R_j \le H_j$ with an exact recursive Harris--FKG
+error-propagation law and topological collapse hierarchy (Theorem~3.1),
+specializes and operationalizes \emph{Two-Stage Deterministic Certified Top-$k$
+Screening} (pruning provable IN and OUT sets via a global
+$O(|V|+|E|+|C|\log|C|)$ pass of $[M_j,R_j]$ before computing target-specific
+$T_j$ solely on the uncertified boundary band $U_k^{(1)}$, proved exact-lossless
+relative to full-tree screening in Theorem~3.2 and backed by a zero-MC regret
+certificate in Theorem~3.3), operationalizes the no-extra-pass
+\emph{self-diagnosing bracket width} $W_j = R_j - M_j$, and builds an
+empirical shared-ancestry and accuracy--cost benchmark (subject to the
+precedent-attribution boundary noted in Section~\ref{cascade-bounds-prior-art}).
 
 This lineage also resolves two substantive comparative questions raised
 by prior work. First, GBBRPM differs sharply from direct-neighbor

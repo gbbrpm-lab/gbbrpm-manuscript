@@ -7,7 +7,7 @@ Table~\ref{tab:bracket-assumptions} formalizes the five assumptions
 
 \begin{table}[H]
 \centering
-\caption{Formal assumptions (A1--A5) underlying the receiving-state bracket proposition.}
+\caption{Formal assumptions and construction conditions (A1--A5) underlying the receiving-state bracket proposition.}
 \label{tab:bracket-assumptions}
 \setlength{\fboxsep}{6pt}%
 \setlength{\fboxrule}{0.8pt}%
@@ -57,14 +57,29 @@ correlated external shocks, common-cause edge failures, or non-monotone
 inhibitory interactions---breaks product-measure positive association and
 invalidates the Harris--FKG upper bound $\pi_j\le R_j$. Breaking \textbf{A5}
 through arbitrary path-weight thresholding or inconsistent edge deletion can
-discard a maximizing ancestor path and violate $M_j\le T_j\le\pi_j$. Every
-executable contract and analytical guarantee will be verified by an automated
+discard a maximizing ancestor path and violate $M_j\le T_j\le\pi_j$. Every executable contract and analytical guarantee was verified by an automated
 \texttt{pytest} regression suite enforcing fail-closed \texttt{ValueError}
 rejection on malformed inputs, exact enumeration parity against
 Equation~(3-15) to absolute error $<10^{-12}$ with exact configuration
 probability mass equal to $1.0$, zero bracket violations across all 560
-matched-branch and 720 development-DAG scenarios, and zero false
-certifications in the top-$k$ screening harness below.
+matched-branch and 720 development-DAG scenarios (as well as all 3,012
+held-out runs in Chapter~4), and zero false certifications in the top-$k$
+screening harness below.
+
+\textit{Remark~3.1 (Structural \#P-Hardness Barrier).}
+Evaluating even a single node's exact receiving probability $\pi_j$ under
+Equation~(3-10) is \#P-hard on general DAGs. For any directed acyclic
+two-terminal $s$--$t$ network reliability instance $(G=(V,E), s, t, \{p_e\})$
+---whose exact evaluation is \#P-complete even on planar bipartite DAGs with
+$p_e = 1/2$ \citep{valiant1979,provan1983}; see also \citet[Theorem~1]{chen2010mia}
+for exact Independent Cascade influence---setting $B_s = 1$, $B_v = 0$ for
+$v \ne s$, and $w_e = p_e$ maps $\pi_t$ identically to $\Pr(s \to t)$.
+Consequently, unless $\mathrm{FP} = \#\mathrm{P}$, no polynomial-time algorithm
+(and in particular no $O(|V|+|E|)$ local topological recursion) can eliminate
+shared-ancestry correlation excess on general reconvergent DAGs without
+tracking exponentially many joint ancestor configurations. This complexity
+barrier formally motivates polynomial-time bound-space certification over
+exponential state-space factoring.
 
 \textit{Proposition (receiving-state bracket under independent primitives).}
 Under Assumptions~A1--A5 (Table~\ref{tab:bracket-assumptions}), let
@@ -80,10 +95,10 @@ H_j=\min\left(1,B_j+\sum_{i\in P(j)}w_{ij}H_i\right),
 where the incoming maximum is zero for an empty predecessor set. Let $R_j$
 be ordinary GBBRPM and $\pi_j=\Pr(X_j=1)$ under the benchmark. Let $T_j$
 be the exact activation probability on the target-specific restricted
-in-arborescence defined in Section~\ref{reference-comparators}. It will
-retain a consistent maximum-weight path from every positive-path ancestor,
-the original local inputs and weights, and target $j$ itself; no path-weight
-threshold will be applied. Then
+in-arborescence defined in Section~\ref{reference-comparators}. It retains
+a consistent maximum-weight path from every positive-path ancestor, the
+original local inputs and weights, and target $j$ itself; no path-weight
+threshold is applied. Then
 \[
 M_j\le T_j\le\pi_j\le R_j\le H_j\qquad\text{for every }j\in V.
 \eqtag{3-13}
@@ -116,8 +131,8 @@ arbitrary pruning need not retain the $T_j\ge M_j$ guarantee.
 For the upper bound, let $F_{ij}$ denote failure of incoming activation
 through $(i,j)$, that is, the complement of $\{X_i=1,E_{ij}=1\}$.
 Every $X_i$ is an increasing Boolean function of the primitive variables,
-so every $F_{ij}$ is decreasing. Positive association under a product
-Bernoulli measure, the Harris/FKG principle, gives
+so every $F_{ij}$ is decreasing. Positive association under a product Bernoulli measure, the Harris--FKG
+principle \citep{harris1960,esary1967,fortuin1971}, gives
 $\Pr(\bigcap_iF_{ij})\ge\prod_i\Pr(F_{ij})$. This established principle
 is also used for cascade upper bounds by \citet{abbe2017,abbe2020}; it is not a
 new correlation inequality. Since $Z_j$ is independent of the incoming
@@ -138,18 +153,96 @@ induction and monotonicity of clipped addition, gives $R_j\le H_j$.
 Primitive probabilities of zero or one follow directly or by continuity.
 This completes the argument.
 
-The proposition will be presented as a specialization of established
-association and bounded-aggregation arguments, not as a verified first
-theorem about cascade approximation. Abbe et al.'s journal treatment
-also bounds individual activation probabilities before summing them into
-seed-set influence. Its upper method uses length-indexed messages; its
-DAG-based lower method uses a different incoming-message recurrence
-\citep{abbe2020}. Section~\ref{cascade-bounds-prior-art} compares the
-constructions and limits. Independent local activation
-can also be represented by one certainly active auxiliary source with
-independent edges of probabilities $B_j$ to all original nodes. That
-construction facilitates comparison with fixed-seed literature; it will
-not conceal the model's mathematical precedents.
+While the constituent inequalities in Equation~(3-13) specialize classical
+shortest-path, subgraph-monotonicity \citep{barlow1975,colbourn1987},
+Harris--FKG \citep{harris1960,esary1967,fortuin1971}, and union-bound
+arguments, coupling them inside a single multi-source DAG receiving-state
+framework yields an exact error-propagation law and sharp topological collapse
+characterization that are not captured by any constituent bound in isolation.
+
+\textit{Theorem~3.1 (Exact Recursive Harris--FKG Error-Propagation Law, Diamond Formula, and Sharp Topological Collapse).}
+Under Assumptions~A1--A5, define the local Harris--FKG correlation excess at
+node $j\in V$ by
+$\Delta_j^{\mathrm{FKG}}:=\Pr\bigl(\bigcap_{i\in P(j)}F_{ij}\bigr)-\prod_{i\in P(j)}\Pr(F_{ij})\ge 0$,
+where $F_{ij}=\neg(X_i\land E_{ij})$. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item \textit{Exact recursion and linear attenuation:} For every $j\in V$,
+\[
+\begin{aligned}
+R_j-\pi_j
+&=(1-B_j)\left[\Delta_j^{\mathrm{FKG}}+\prod_{i\in P(j)}(1-w_{ij}\pi_i)-\prod_{i\in P(j)}(1-w_{ij}R_i)\right]\\
+&\le(1-B_j)\left[\Delta_j^{\mathrm{FKG}}+\sum_{i\in P(j)}w_{ij}(R_i-\pi_i)\right].
+\end{aligned}
+\eqtag[Exact recursive Harris--FKG upper-slack identity and attenuation bound]{3-14d}
+\]
+\item \textit{Exact two-branch reconvergent diamond formula:} If two simple
+directed paths of transmission products $u_1,u_2\in(0,1]$ diverge from a
+single ancestor $u$ (with marginal $\pi_u\in[0,1]$) and reconverge at $j$,
+with intermediate vertices on both branches having $B_v=0$ and no other
+active incoming edges, then locally
+$\Delta_j^{\mathrm{FKG}}=\operatorname{Var}(X_u)\,u_1 u_2=\pi_u(1-\pi_u)\,u_1 u_2$.
+Moreover, whenever $R_u=\pi_u$ (e.g., $u$ is a source or its active ancestor
+subgraph $G_u^+$ is an in-arborescence), the exact total upper slack at $j$ is
+\[
+R_j-\pi_j=(1-B_j)\,\pi_u(1-\pi_u)\,u_1 u_2.
+\eqtag[Exact two-branch reconvergent diamond slack formula]{3-14e}
+\]
+\item \textit{Sharp topological collapse hierarchy:} Let $G_j^+$ be the
+positive-weight active ancestor subgraph of $j$ (vertices and edges with
+$w>0$ on directed paths from some $a$ with $B_a>0$ to $j$). (a)~If $G_j^+$ is
+an in-arborescence, then $\Delta_v^{\mathrm{FKG}}=0$ for all $v\in V(G_j^+)$
+and $T_j=\pi_j=R_j$ (while $M_j<T_j$ whenever multiple positive incoming or
+local terms coexist). (b)~More generally, $\pi_j=R_j$ holds whenever no
+\emph{uncertain} ancestor $u$ ($\pi_u\in(0,1)$) has two directed paths
+entering some $v\in V(G_j^+)$ via distinct predecessors $i_1\ne i_2\in P(v)$.
+(c)~Total collapse $M_j=T_j=\pi_j=R_j=H_j$ holds whenever $G_j^+$ contains at
+most a single active positive-weight path (or $G_j^+=\{j\}$) and zero
+intermediate local disturbances.
+\end{enumerate}
+
+\textit{Proof.}
+For~(i), substituting the definition of $\Delta_j^{\mathrm{FKG}}$ into
+Equation~(3-14) gives
+$\pi_j=1-(1-B_j)\bigl[\prod_{i\in P(j)}(1-w_{ij}\pi_i)+\Delta_j^{\mathrm{FKG}}\bigr]$;
+subtracting from Equation~(3-4) yields the exact identity immediately. Writing
+$a_r=w_{i_r j}\pi_{i_r}\le b_r=w_{i_r j}R_{i_r}\in[0,1]$ for
+$P(j)=\{i_1,\dots,i_m\}$, telescoping the product difference gives
+$\prod_{r=1}^m(1-a_r)-\prod_{r=1}^m(1-b_r)=\sum_{r=1}^m\bigl[\prod_{q<r}(1-a_q)\bigr](b_r-a_r)\bigl[\prod_{s>r}(1-b_s)\bigr]\le\sum_{r=1}^m(b_r-a_r)=\sum_{i\in P(j)}w_{ij}(R_i-\pi_i)$,
+since every bracketed factor lies in $[0,1]$. For~(ii), let
+$E_1\sim\operatorname{Bernoulli}(u_1)$ and $E_2\sim\operatorname{Bernoulli}(u_2)$
+be the independent branch transmission events and $F_r=\neg(X_u\land E_r)$.
+Conditioning on $X_u\in\{0,1\}$ gives
+$\Pr(F_1\cap F_2)=(1-\pi_u)+\pi_u(1-u_1)(1-u_2)=1-\pi_u u_1-\pi_u u_2+\pi_u u_1 u_2$,
+whereas $\Pr(F_1)\Pr(F_2)=(1-\pi_u u_1)(1-\pi_u u_2)=1-\pi_u u_1-\pi_u u_2+\pi_u^2 u_1 u_2$;
+subtracting yields $\Delta_j^{\mathrm{FKG}}=\pi_u(1-\pi_u)u_1 u_2$. When
+$R_u=\pi_u$ and intermediate vertices have $B_v=0$ with no other active
+incoming edges, each branch carries zero upstream slack, so part~(i) reduces
+directly to Equation~(3-14e). For~(iii), if $G_j^+$ is an in-arborescence,
+no positive-weight edge is deleted when constructing $T_j$ (hence $T_j=\pi_j$)
+and incoming predecessor subtrees at every $v\in V(G_j^+)$ are vertex-disjoint
+(hence $\Delta_v^{\mathrm{FKG}}=0$ and $R_j=\pi_j$ by induction via part~(i)).
+More generally, conditioning on all almost-surely constant ancestors
+($\pi_u\in\{0,1\}$) eliminates all primitives upstream of $u$ from downstream
+Boolean functions, so if no uncertain ancestor ($\pi_u\in(0,1)$) feeds two
+distinct parents of any $v\in V(G_j^+)$, incoming failure events depend on
+disjoint non-degenerate primitives, forcing $\Delta_v^{\mathrm{FKG}}=0$ and
+$R_j=\pi_j$. Finally, along a single active path with zero intermediate local
+disturbances, every vertex has at most one nonzero local or incoming term, so
+$M_j=T_j=\pi_j=R_j=H_j$. This completes the proof.
+
+The proposition is presented as a specialization of established
+association and bounded-aggregation arguments, not as a novel theorem about
+cascade approximation, whereas Theorem~3.1 derives the exact structural
+consequences of coupling those bounds into a single multi-source DAG
+receiving-state bracket. Abbe et al.'s journal treatment also bounds individual
+activation probabilities before summing them into seed-set influence. Its upper
+method uses length-indexed messages; its DAG-based lower method uses a
+different incoming-message recurrence \citep{abbe2020}.
+Section~\ref{cascade-bounds-prior-art} compares the constructions and limits.
+Independent local activation can also be represented by one certainly active
+auxiliary source with independent edges of probabilities $B_j$ to all original
+nodes. That construction facilitates comparison with fixed-seed literature and
+does not conceal the model's mathematical precedents.
 
 For this benchmark, score discrepancy is one-sided: $R_j-\pi_j\ge0$.
 Its scalar certificate is $0\le R_j-\pi_j\le R_j-M_j$.
@@ -157,10 +250,10 @@ When the tree comparator is computed, the tighter certificate is
 $0\le R_j-\pi_j\le R_j-T_j\le R_j-M_j$.
 Computing $T_j$ requires tree construction and evaluation for each requested
 target; the tighter certificate is not free relative to the scalar pass.
-Its reporting will reuse the already computed comparator result.
+Its reporting reuses the already computed comparator result.
 GBBRPM is no looser than recursive clipped addition as a nodewise upper
-bound; this ordering need not be rediscovered experimentally. Experiments
-will measure bound width, actual slack, conditions of equality, and
+bound; this ordering need not be rediscovered experimentally. The experiments
+measured bound width, actual slack, conditions of equality, and
 ranking or selection effects. A smaller pointwise score error does not
 guarantee better rank order. The condition $T_a>R_b$ certifies
 $\pi_a>\pi_b$ when tree bounds are available; $M_a>R_b$ remains a cheaper
@@ -170,8 +263,8 @@ not evidence of a reversed ordering.
 These guarantees concern only the stated independent-primitive benchmark.
 They do not certify probabilities or physical bounds for the domain index,
 dependent initial events, correlated transmission primitives, feedback, or
-other cascade mechanisms. The ancestry-aware diagnostic will require its
-own analysis and will not inherit the GBBRPM upper-bound guarantee.
+other cascade mechanisms. The ancestry-aware diagnostic requires its
+own analysis and does not inherit the GBBRPM upper-bound guarantee.
 
 \subsubsection{Two-Stage Deterministic Certified Top-\texorpdfstring{$k$}{k} Screening and Self-Diagnosing Reliability}
 \label{certified-screening}
@@ -181,18 +274,21 @@ $M_j\le T_j\le\pi_j\le R_j\le H_j$ (Equation~(3-13)) with zero changes to
 the core GBBRPM update equations (Equations~(3-1)--(3-5)), the study
 specifies a two-stage deterministic screening procedure for fixed-budget
 receiving-state top-$k$ prioritization over the candidate set
-$C=\{j\in V:B_j=0\}$ defined in Section~\ref{reference-metrics}. For any
-nontrivial budget $1\le k<|C|$ (when $k=|C|$, all candidates are trivially
-included), let $R_{(1)}\ge R_{(2)}\ge\dots\ge R_{(|C|)}$ and
+$C=\{j\in V:B_j=0\}$ defined in Section~\ref{reference-metrics}. Let
+$\mathcal{T}_k^*\subseteq C$ denote any exact top-$k$ subset of cardinality
+$k$ maximizing $\sum_{j\in\mathcal{T}_k}\pi_j$ over $C$. For any nontrivial
+budget $1\le k<|C|$ (when $k=|C|$, all candidates are trivially included), let
+$R_{(1)}\ge R_{(2)}\ge\dots\ge R_{(|C|)}$ and
 $M_{(1)}\ge M_{(2)}\ge\dots\ge M_{(|C|)}$ denote the descending order
-statistics of $R_j$ and $M_j$ over $C$.
+statistics of $R_j$ and $\ell_j^{(1)}:=M_j$ over $C$.
 
-\textbf{Stage 1 ($O(|V|+|E|)$ global scalar pass).}
-A single topological pass evaluates both $M_j$ (Equation~(3-12)) and $R_j$
-(Equation~(3-4)) for every node, yielding nodewise brackets $[M_j,R_j]$ over
-$C$. Using the $(k+1)$-th largest upper bound $R_{(k+1)}$ and the $k$-th
-largest lower bound $M_{(k)}$, Stage~1 partitions $C$ into a certified-IN
-set, a certified-OUT set, and an uncertified boundary band:
+\textbf{Stage 1 ($O(|V|+|E|+|C|\log|C|)$ global scalar pass and candidate sort).}
+A single topological pass evaluates both $\ell_j^{(1)}=M_j$ (Equation~(3-12))
+and $R_j$ (Equation~(3-4)) for every node in $O(|V|+|E|)$ time, and sorting
+the candidate bounds in $O(|C|\log|C|)$ yields the $(k+1)$-th largest upper
+bound $R_{(k+1)}$ and the $k$-th largest lower bound $M_{(k)}$. Stage~1
+partitions $C$ into a certified-IN set, a certified-OUT set, and an
+uncertified boundary band:
 \[
 \begin{aligned}
 I_k^{(1)}&=\{a\in C : M_a > R_{(k+1)}\},\\
@@ -207,16 +303,16 @@ $U_k^{(1)}=\emptyset$, Stage~1 fully certifies the exact top-$k$ set
 $\mathcal{T}_k^*=I_k^{(1)}$ in linear propagation time plus candidate
 sorting.
 
-\textbf{Stage 2 (targeted $T_j$ refinement on $U_k^{(1)}$ only).}
+\textbf{Stage 2 (targeted $T_j$ refinement on $U_k^{(1)}$ only; $O(|U_k^{(1)}|(|V|+|E|)+|C|\log|C|)$).}
 When $U_k^{(1)}\ne\emptyset$, the procedure computes the target-specific
 restricted in-arborescence lower bound $T_j$
 (Section~\ref{reference-comparators}) strictly for boundary nodes
 $j\in U_k^{(1)}$, reducing per-target tree work from
-$O(|V|(|V|+|E|))$ to $O(|U_k^{(1)}|(|V|+|E|))$. Defining the refined lower
-bound $\ell_j^{(2)}=T_j$ for $j\in U_k^{(1)}$ and $\ell_j^{(2)}=M_j$ for
-$j\in C\setminus U_k^{(1)}$, and letting $\ell_{(k)}^{(2)}$ denote its
-$k$-th largest value over $C$, Stage~2 tightens the bracket to
-$[\ell_j^{(2)},R_j]$ and forms
+$O(|V|(|V|+|E|))$ to $O(|U_k^{(1)}|(|V|+|E|))$ plus $O(|C|\log|C|)$ re-sorting.
+Defining the refined lower bound $\ell_j^{(2)}=T_j$ for $j\in U_k^{(1)}$ and
+$\ell_j^{(2)}=M_j$ for $j\in C\setminus U_k^{(1)}$, and letting
+$\ell_{(k)}^{(2)}$ denote its $k$-th largest value over $C$, Stage~2 tightens
+the bracket to $[\ell_j^{(2)},R_j]$ and forms
 \[
 \begin{aligned}
 I_k^{(2)}&=\{a\in C : \ell_a^{(2)} > R_{(k+1)}\},\\
@@ -225,15 +321,18 @@ U_k^{(2)}&=C\setminus\bigl(I_k^{(2)}\cup O_k^{(2)}\bigr).
 \end{aligned}
 \eqtag[Stage 2 tree-refined certified screening partition]{3-14b}
 \]
-Monte Carlo estimation is invoked only when $U_k^{(2)}\ne\emptyset$, and
-solely to resolve the remaining $k-|I_k^{(2)}|$ budget slots among residual
-overlaps or ties within $U_k^{(2)}$.
+In the present study, deterministic Two-Stage Screening is benchmarked directly
+against full-graph $T_j$ evaluation and full-DAG Monte Carlo estimation;
+selective Stage~3 Monte Carlo follow-up restricted to resolving the remaining
+$k-|I_k^{(2)}|$ budget slots inside $U_k^{(2)}$ (evaluating required ancestor
+subgraphs or the full DAG) is noted as a proposed operational extension
+(Chapter~6, Recommendation~3).
 
 \textit{Certification soundness.}
 Under Assumptions~A1--A5, $M_j\le\ell_j^{(2)}\le\pi_j\le R_j$ holds for
-every $j\in C$ (Equation~(3-13)). Write $\ell_j^{(1)}=M_j$. For either stage
-$s\in\{1,2\}$, if $a\in I_k^{(s)}$, then $R_a\ge\ell_a^{(s)}>R_{(k+1)}$, so
-the at least $|C|-k$ candidates $b\in C$ satisfying $R_b\le R_{(k+1)}$ are
+every $j\in C$ (Equation~(3-13)). For either stage $s\in\{1,2\}$ (with
+$\ell_j^{(1)}=M_j$), if $a\in I_k^{(s)}$, then $R_a\ge\ell_a^{(s)}>R_{(k+1)}$,
+so the at least $|C|-k$ candidates $b\in C$ satisfying $R_b\le R_{(k+1)}$ are
 all distinct from $a$ and obey
 $\pi_b\le R_b\le R_{(k+1)}<\ell_a^{(s)}\le\pi_a$. At most $k-1$ candidates
 can therefore match or exceed $\pi_a$, forcing $a\in\mathcal{T}_k^*$ for
@@ -252,19 +351,134 @@ $\epsilon=10^{-12}$ from Section~\ref{reference-metrics}, requiring
 $\ell_a^{(s)}>R_{(k+1)}+\epsilon$ for $I_k^{(s)}$ and
 $R_b<\ell_{(k)}^{(s)}-\epsilon$ for $O_k^{(s)}$.
 
+\textit{Theorem~3.2 (Exact Full-Tree Losslessness and Work Reduction of Two-Stage Screening).}
+Let Full-Tree Screening evaluate $T_j$ on every candidate $j\in C$ and define
+$I_k^{(T)}=\{a\in C: T_a>R_{(k+1)}+\epsilon\}$,
+$O_k^{(T)}=\{b\in C: R_b<T_{(k)}-\epsilon\}$, and
+$U_k^{(T)}=C\setminus(I_k^{(T)}\cup O_k^{(T)})$. Under Assumptions~A1--A5 and
+exact arithmetic for any $\epsilon\ge 0$:
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item \textit{Exact losslessness:} Two-Stage Screening (evaluating $T_j$
+strictly on $j\in U_k^{(1)}$) produces the identical certified partition as
+Full-Tree Screening,
+\[
+I_k^{(2)}=I_k^{(T)},\qquad O_k^{(2)}=O_k^{(T)},\qquad U_k^{(2)}=U_k^{(T)},
+\]
+even when skipping $T_a$ on $I_k^{(1)}$ causes $\ell_{(k)}^{(2)}<T_{(k)}$
+strictly.
+\item \textit{Deterministic work reduction:} Stage~2 performs exactly
+$|U_k^{(1)}|$ target-specific in-arborescence evaluations rather than $|C|$
+(or $|V|$), reducing total complexity from
+$O\bigl((1+|C|)(|V|+|E|)+|C|\log|C|\bigr)$ to
+$O\bigl((1+|U_k^{(1)}|)(|V|+|E|)+|C|\log|C|\bigr)$ with zero lost
+certifications.
+\end{enumerate}
+
+\textit{Proof.}
+Because $\ell_j^{(2)}\le T_j$ holds pointwise, $I_k^{(2)}\subseteq I_k^{(T)}$
+and $O_k^{(2)}\subseteq O_k^{(T)}$ are immediate. Conversely, for any
+$a\in I_k^{(T)}$, $T_a>R_{(k+1)}+\epsilon$. If $a\in O_k^{(1)}$, then
+$R_a<M_{(k)}-\epsilon$, so at least $k$ candidates $x\in C$ satisfy
+$R_x\ge M_x\ge M_{(k)}>R_a+\epsilon\ge R_a$, forcing $R_a\le R_{(k+1)}$ and
+hence $T_a\le R_a\le R_{(k+1)}+\epsilon$, a contradiction. Thus
+$a\notin O_k^{(1)}$, so either $a\in I_k^{(1)}\subseteq I_k^{(2)}$ or
+$a\in U_k^{(1)}$ (where $\ell_a^{(2)}=T_a>R_{(k+1)}+\epsilon$, giving
+$a\in I_k^{(2)}$); hence $I_k^{(2)}=I_k^{(T)}$. Next, let $b\in O_k^{(T)}$,
+so $R_b<T_{(k)}-\epsilon$. If $b\in O_k^{(1)}$, then $b\in O_k^{(2)}$ by
+monotonicity, and $b\notin I_k^{(1)}$ because
+$I_k^{(1)}\subseteq I_k^{(T)}$ is disjoint from $O_k^{(T)}$. Assume therefore
+$b\in U_k^{(1)}$, so $R_b\ge M_{(k)}-\epsilon$, and let
+$A=\{x\in C: T_x\ge T_{(k)}\}$, which obeys $|A|\ge k$. Every $y\in A$
+satisfies $R_y\ge T_y\ge T_{(k)}>R_b+\epsilon\ge R_b$, so at least $k$
+candidates strictly exceed $R_b$ in $R$-value, forcing $R_b\le R_{(k+1)}$.
+Now inspect any $x\in A$: $x\notin O_k^{(1)}$ (else
+$T_x\le R_x<M_{(k)}-\epsilon\le R_b\le R_b+\epsilon<T_{(k)}$); if
+$x\in U_k^{(1)}$, then $\ell_x^{(2)}=T_x\ge T_{(k)}>R_b+\epsilon$; and if
+$x\in I_k^{(1)}$, then $\ell_x^{(2)}=M_x>R_{(k+1)}+\epsilon\ge R_b+\epsilon$.
+Hence every $x\in A$ satisfies $\ell_x^{(2)}>R_b+\epsilon$. Since $|A|\ge k$,
+the $k$-th order statistic obeys $\ell_{(k)}^{(2)}>R_b+\epsilon$, i.e.,
+$R_b<\ell_{(k)}^{(2)}-\epsilon$, proving $b\in O_k^{(2)}$ and thus
+$O_k^{(2)}=O_k^{(T)}$ and $U_k^{(2)}=U_k^{(T)}$. Part~(ii) follows directly
+from the operation counts of Stages~1 and~2.
+
+\textit{Theorem~3.3 (Zero-MC Deterministic Top-$k$ Regret Certificate and One-Sided Margin Immunity).}
+Under Assumptions~A1--A5 and exact arithmetic ($\epsilon\ge 0$), let
+$\mathcal{T}_k^{(R)}$ be any top-$k$ subset of $C$ selected by $R_j$,
+$\mathcal{T}_k^*$ any exact top-$k$ subset under $\pi_j$, and
+$(I_k^{(s)},O_k^{(s)},U_k^{(s)})$ the Stage-$s$ certified partition
+($s\in\{1,2\}$). Then:
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item \textit{Zero-MC regret certificate for $R_j$ and dual bound for lower-bound rankers:}
+\[
+\begin{aligned}
+\operatorname{Regret}_k(R)
+&\le\sum_{i\in\mathcal{T}_k^{(R)}\cap U_k^{(s)}}(R_i-\pi_i)
+\le\sum_{i\in\mathcal{T}_k^{(R)}\cap U_k^{(s)}}\bigl(R_i-\ell_i^{(s)}\bigr),\\
+\operatorname{Regret}_k(L)
+&\le\sum_{j\in\mathcal{T}_k^*\setminus\mathcal{T}_k^{(L)}}(\pi_j-L_j)
+\end{aligned}
+\eqtag[Zero-MC deterministic top-k regret certificate and dual lower-bound regret bound]{3-14f}
+\]
+for any lower-bound ranker $L_j\le\pi_j$ (such as $T_j$, $M_j$, or
+\citealp{abbe2020}) with top-$k$ set $\mathcal{T}_k^{(L)}$. In particular,
+$U_k^{(s)}=\emptyset$ guarantees $\operatorname{Regret}_k(R)=0$
+deterministically with zero Monte Carlo trials.
+\item \textit{One-sided pairwise and top-$k$ margin immunity:} For any pair
+$a,b\in C$ with $R_a>R_b$, a strict pairwise reversal ($\pi_a<\pi_b$) is
+impossible whenever $R_a-R_b>R_a-\ell_a^{(s)}$ (equivalently $R_b<\ell_a^{(s)}$),
+depending solely on the higher-ranked node's one-sided width rather than a
+two-sided $2h$ sampling margin. Moreover, letting
+$\Delta_k^{(R)}:=R_{(k)}-R_{(k+1)}$, if
+$\max_{a\in\mathcal{T}_k^{(R)}}W_a<\Delta_k^{(R)}$ (in particular if
+$W_{\max}<\Delta_k^{(R)}$), then $\mathcal{T}_k^{(R)}=\mathcal{T}_k^*$
+uniquely and $\operatorname{Regret}_k(R)=0$; under numerical tolerance
+$\epsilon\ge 0$, the strengthened condition
+$\max_{a\in\mathcal{T}_k^{(R)}}W_a<\Delta_k^{(R)}-\epsilon$ additionally
+guarantees complete Stage~1 certification ($U_k^{(1)}=\emptyset$).
+\end{enumerate}
+
+\textit{Proof.}
+For~(i), every $a\in I_k^{(s)}$ satisfies
+$R_a\ge\ell_a^{(s)}>R_{(k+1)}+\epsilon\ge R_{(k+1)}$, forcing
+$I_k^{(s)}\subseteq\mathcal{T}_k^{(R)}\cap\mathcal{T}_k^*$, while every
+$b\in O_k^{(s)}$ satisfies $R_b<\ell_{(k)}^{(s)}-\epsilon\le R_{(k)}$, forcing
+$\mathcal{T}_k^{(R)}\cap O_k^{(s)}=\emptyset$. Thus
+$\mathcal{T}_k^{(R)}\setminus I_k^{(s)}=\mathcal{T}_k^{(R)}\cap U_k^{(s)}$
+is a top-$(k-|I_k^{(s)}|)$ subset of $C\setminus I_k^{(s)}$ under $R$, whereas
+$\mathcal{T}_k^*\setminus I_k^{(s)}\subseteq C\setminus I_k^{(s)}$ has equal
+cardinality. Canceling common terms in $I_k^{(s)}$ and applying
+$\pi_j\le R_j$ yields
+$\operatorname{Regret}_k(R)=\sum_{j\in\mathcal{T}_k^*\setminus I_k^{(s)}}\pi_j-\sum_{i\in\mathcal{T}_k^{(R)}\setminus I_k^{(s)}}\pi_i\le\sum_{j\in\mathcal{T}_k^*\setminus I_k^{(s)}}R_j-\sum_{i\in\mathcal{T}_k^{(R)}\cap U_k^{(s)}}\pi_i\le\sum_{i\in\mathcal{T}_k^{(R)}\cap U_k^{(s)}}(R_i-\pi_i)\le\sum_{i\in\mathcal{T}_k^{(R)}\cap U_k^{(s)}}(R_i-\ell_i^{(s)})$.
+Dually, for any $L_j\le\pi_j$,
+$\sum_{i\in\mathcal{T}_k^{(L)}}\pi_i\ge\sum_{i\in\mathcal{T}_k^{(L)}}L_i\ge\sum_{j\in\mathcal{T}_k^*}L_j$,
+giving the second inequality in Equation~(3-14f) after canceling
+$\mathcal{T}_k^*\cap\mathcal{T}_k^{(L)}$. For~(ii),
+$\pi_a-\pi_b=(R_a-R_b)-(R_a-\pi_a)+(R_b-\pi_b)\ge(R_a-R_b)-(R_a-\ell_a^{(s)})$
+since $R_b-\pi_b\ge 0$, so $R_a-R_b>R_a-\ell_a^{(s)}$ forces $\pi_a>\pi_b$.
+Finally, if $\max_{a\in\mathcal{T}_k^{(R)}}W_a<\Delta_k^{(R)}$, every
+$a\in\mathcal{T}_k^{(R)}$ obeys
+$\pi_a\ge M_a=R_a-W_a\ge R_{(k)}-W_a>R_{(k+1)}\ge R_b\ge\pi_b$ for all
+$b\notin\mathcal{T}_k^{(R)}$, proving $\mathcal{T}_k^{(R)}=\mathcal{T}_k^*$
+uniquely and $\operatorname{Regret}_k(R)=0$; when
+$\max_{a\in\mathcal{T}_k^{(R)}}W_a<\Delta_k^{(R)}-\epsilon$, the same
+inequality yields $M_a>R_{(k+1)}+\epsilon$ for all $a\in\mathcal{T}_k^{(R)}$,
+hence $\mathcal{T}_k^{(R)}=I_k^{(1)}$, $M_{(k)}>R_{(k+1)}+\epsilon\ge R_b+\epsilon$
+for all $b\notin\mathcal{T}_k^{(R)}$, and therefore $U_k^{(1)}=\emptyset$.
+
 \textbf{Self-diagnosing bracket-width reliability.}
 At zero additional asymptotic cost beyond Stage~1, the scalar pass produces
 the nodewise bracket width
 \[
 W_j = R_j - M_j \qquad\text{for every }j\in V.
-\eqtag[Zero-cost scalar bracket-width reliability indicator]{3-14c}
+\eqtag[No-extra-pass scalar bracket-width reliability indicator]{3-14c}
 \]
 Because $0\le R_j-\pi_j\le W_j$ holds unconditionally under
 Assumptions~A1--A5 without computing $T_j$ or estimating $\pi_j$, $W_j$
-operates as a self-diagnosing reliability indicator. Small $W_j$ certifies
-tight pointwise agreement directly from the linear pass, whereas elevated
-$W_j$ flags potential shared-ancestry amplification or ranking ambiguity
-before committing compute to targeted tree bounds or Monte Carlo sampling.
-Section~\ref{reference-metrics} pre-registers the empirical evaluation of
-both Two-Stage Certified Top-$k$ Screening and $W_j$ as a predictor of
-high-distortion and reversal-prone regimes.
+operates as a self-diagnosing reliability indicator. Small $W_j$ bounds
+pointwise upper slack directly from the linear pass (and small
+$W_{\max}:=\max_{j\in C}W_j$ relative to $\Delta_k^{(R)}$ guarantees zero
+regret by Theorem~3.3), whereas elevated $W_j$ flags potential shared-ancestry
+amplification or ranking ambiguity before committing compute to targeted tree
+bounds or Monte Carlo sampling. Section~\ref{reference-metrics} specifies the
+empirical evaluation of both Two-Stage Certified Top-$k$ Screening and $W_j$
+as a diagnostic of high-distortion and reversal-prone regimes.

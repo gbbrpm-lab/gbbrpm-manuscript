@@ -2,7 +2,8 @@
 \label{cascade-bounds-prior-art}
 
 The stochastic-reference direction introduces additional close prior art.
-\citet{abbe2017} derive cascade bounds using FKG inequalities and
+\citet{abbe2017} derive cascade bounds using Harris--FKG correlation
+inequalities \citep{harris1960,esary1967,fortuin1971} and
 nonbacktracking message passing. The expanded journal treatment
 \citep{abbe2020} defines the activation probability of each node before
 summing those probabilities into seed-set influence. Its upper construction
@@ -31,40 +32,71 @@ ordering between its lower values and $M_j, T_j$ is assumed.
 Where the present study extends beyond aggregate seed-spread bounding is
 in operationalizing this receiving-state bracket for fixed-input
 prioritization via \emph{Two-Stage Deterministic Certified Top-$k$
-Screening} and a zero-cost \emph{self-diagnosing bracket width}
-$W_j = R_j - M_j$. Specifically, Stage~1 uses a single $O(|V|+|E|)$
+Screening} and a no-extra-pass \emph{self-diagnosing bracket width}
+$W_j = R_j - M_j$. Stage~1 uses a single $O(|V|+|E|+|C|\log|C|)$
 global pass of $[M_j, R_j]$ to certify nodes provably inside or outside
 the exact top-$k$ set with zero Monte Carlo trials, while Stage~2
-computes the more expensive target-specific $T_j$ strictly on the
+computes the more expensive target-specific $T_j$ only on the
 remaining uncertified boundary band $U_k^{(1)}$ (costing
-$O(|U_k^{(1)}|(|V|+|E|))$ rather than $O(|V|(|V|+|E|))$). The intended
-result is a transparent DAG specialization with falsifiable evidence on
-tightness, fixed-budget ranking regret, deterministic certification rate,
-and computational tradeoffs under the declared benchmark, rather than a
-claim of having invented association-based cascade bounds.
+$O\bigl((1+|U_k^{(1)}|)(|V|+|E|)+|C|\log|C|\bigr)$ rather than
+$O(|V|(|V|+|E|))$). Theorem~3.2 in Chapter~3 establishes that this
+selective two-stage schedule is exact-lossless relative to full-tree
+screening for all $\epsilon \ge 0$, while Theorem~3.3 derives a
+computable zero-Monte-Carlo top-$k$ regret certificate explaining the
+empirical accuracy gap between upper- and lower-bound rankers.
 
-\citet{chen2010mia} construct maximum-influence in-arborescences by retaining
-consistent maximum-probability paths and applying an influence threshold.
-Their Algorithm 2 evaluates activation through complement-product recursion
-on a restricted tree, where multiple seed influences can be aggregated.
-The tree removes the dependency issue associated with alternative paths
-from the same origin. MIA therefore provides both a mathematical precedent
-and a relevant restriction-based comparator; it is not equivalent to
-retaining one largest contribution globally. Its complete algorithm selects
-seeds for influence maximization, whereas this study fixes local inputs and
-evaluates receiving-state queries.
+\citet{chen2010mia} prove that exact Independent Cascade influence
+computation is \#P-hard (Theorem~1, consistent with classical \#P-completeness
+of two-terminal $s$--$t$ DAG network reliability in
+\citealp{valiant1979,provan1983}) and construct maximum-influence
+in-arborescences (MIA) by retaining consistent maximum-probability paths
+above an influence threshold. Their Algorithm~2 evaluates activation through
+complement-product recursion on a restricted tree, where multiple seed
+influences can be aggregated. The tree removes the dependency issue associated
+with alternative paths from the same origin. MIA therefore provides both a
+mathematical precedent and a relevant restriction-based comparator; it is not
+equivalent to retaining one largest contribution globally. Its complete
+algorithm selects seeds for influence maximization, whereas this study fixes
+local inputs and evaluates receiving-state queries without path-weight
+thresholding so that $M_j \le T_j \le \pi_j$ holds unconditionally.
 
-\citet{chen2010ldag} instead develop local DAG influence computation under
-the Linear Threshold model. Their DAG activation recurrence is additive
-under that model's incoming-weight constraints. LDAG is consequently
-related structural approximation literature, not an interchangeable
-Independent Cascade reference or the same ancestry-grouping algorithm.
+\citet{chen2010ldag} instead develop local directed acyclic graph (LDAG)
+influence computation under the Linear Threshold model. Their DAG activation
+recurrence is additive under that model's incoming-weight constraints. LDAG is
+consequently related structural approximation literature, not an
+interchangeable Independent Cascade reference or the same ancestry-grouping
+algorithm.
 
-These studies will be distinguished from the prospective diagnostic that
+Beyond cascade bounds, Two-Stage Deterministic Certified Top-$k$ Screening
+occupies a distinct position relative to five classical reliability,
+screening, and top-$k$ paradigms summarized in
+Table~\ref{tab:screening-positioning}. Classical network-reliability
+factoring and branch-and-bound \citep{barlow1975,satyanarayana1983,colbourn1987}
+branch recursively over exponential $2^{|V|+|E|}$ edge-state spaces for
+single-query evaluation rather than coupling polynomial topological relaxations
+across a global top-$k$ order statistic. Convex safe screening rules such as
+SAFE \citep{elghaoui2012} eliminate zero primal variables via dual optimality
+spheres in continuous optimization rather than discrete \#P-hard top-$k$
+selection. Database interval-aggregation methods such as Fagin's Threshold
+Algorithm (TA) and No Random Access (NRA) \citep{fagin2003} rely on cheap
+$O(m)$ exact score access, which fails when evaluating a single receiving
+probability $\pi_j$ is \#P-hard. Adaptive stochastic top-$k$ algorithms such
+as Hoeffding Races \citep{maron1994} and Lower and Upper Confidence Bounds
+(LUCB) \citep{kalyanakrishnan2012} require stochastic sampling on every arm
+and deliver probabilistic $(\epsilon,\delta)$-PAC guarantees ($\delta>0$)
+under two-sided separation margins, whereas Two-Stage Screening resolves
+certified nodes with $\delta=0$ and zero Monte Carlo samples using one-sided
+margins. Finally, lazy upper-bound influence-maximization schemes such as
+Cost-Effective Lazy Forward (CELF) \citep{leskovec2007} optimize submodular
+seed-set selection rather than fixed-input receiving-state ranking.
+
+\input{tables/table_screening_positioning}
+
+These studies are distinguished from the ancestry-overlap diagnostic that
 groups overlapping local-origin label sets and keeps one group maximum.
 Overlap grouping does not construct target-specific arborescences and does
 not automatically supply exact restricted-process probabilities. The study
-will compare its assumptions and failure cases with the tree restriction
-before any extension is described as original. A targeted literature review
-of equivalent approximations will continue; neither the bracket proof nor
-the proposed evaluation protocol is a verified priority claim.
+compares its assumptions and failure cases with the tree restriction without
+claiming the diagnostic as an original cascade bound. Neither the bracket
+proof nor the evaluation protocol is presented as a priority claim of
+mathematical invention.

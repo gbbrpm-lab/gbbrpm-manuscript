@@ -30,7 +30,7 @@ Bounded in $[0,1]$; commutative, associative, monotone; $0$ neutral &
 Local $n$-ary aggregation operator only; no graph topology or pathway dynamics &
 $O(d)$ per $d$-input aggregation\\
 \addlinespace
-Leaky Noisy-OR \& evidential \citep{fallet2012} &
+Leaky Noisy-OR \& evidential \citep{pearl1988,fallet2012} &
 $\Pr(Y\!=\!1\mid\mathbf{x})=$\newline
 $1-(1-\ell)$\newline
 $\times\prod_{i:x_i=1}(1-p_i)$ &
@@ -43,22 +43,22 @@ IC and LT diffusion \citep{kempe2003} &
 IC: active $i$ triggers $(i,j)$ w.p.\ $p_{ij}$;\newline
 LT: active if $\sum_{i\in P(j)} b_{ij}\ge\theta_j$ &
 Stochastic binary activation ($0/1$) and expected seed spread $\sigma(S)$ &
-Submodular spread gives $(1-1/e)$ greedy seed bound; no closed-form per-node deterministic bracket &
+Submodular spread gives $(1-1/e)$ greedy seed bound (NP-hard maximization); no closed-form per-node deterministic bracket &
 Multi-hop stochastic pathway spread from fixed seeds; live-edge reachability serves as exact IC reference &
-\#P-hard exact; $N$ MC trials in $O(|V|+|E|)$ each\\
+\#P-hard exact \citep{chen2010mia,valiant1979}; $N$ MC trials in $O(|V|+|E|)$ each\\
 \addlinespace
 RIPA \citep{faraji2026} &
-$R_{\mathrm{pro},ij}=R_{\mathrm{tot}}(i)$\newline
+$R_{\mathrm{pro},ij}=R_{\mathrm{total}}(i)$\newline
 $\times(1-RE_i)(1-RE_j)$\newline
 $\times LI_{ij}C_j$;\newline
-$R_{\mathrm{tot}}(j)=R_0(j)$\newline
+$R_{\mathrm{total}}(j)=R_0(j)$\newline
 $+\sum_i R_{\mathrm{pro},ij}$ &
 Continuous dynamic pathway risk across interdependent infrastructures &
-Unbounded above under additive convergence; no receiving-state stochastic bracket &
+Additive aggregation is not bounded to $[0,1]$ under convergence; no receiving-state stochastic bracket &
 Recursive multi-hop pathway propagation with multiplicative modifiers and additive node aggregation &
 $O(|V|+|E|)$ on DAG; iterative on cyclic graphs\\
 \addlinespace
-Non-backtracking IC bounds \citep{abbe2017,abbe2020} &
+Non-backtracking IC bounds \citep{harris1960,fortuin1971,abbe2017,abbe2020} &
 Upper: $m_{i\to j}^{(t)}=$\newline
 $1-\prod(1-p\,m^{(t-1)})$;\newline
 Lower (DAG): incoming-message bound (Eqs.~21--23) &
@@ -107,7 +107,8 @@ Stg.~2 $[T_j,R_j]$ on $U_k^{(1)}$ &
 Bounded non-probabilistic comparative index $R_j\in[0,1]$ plus exact stochastic bracket comparator ($\pi_j$) &
 Provable $M_j\le T_j\le\pi_j\le R_j\le H_j$ on finite DAGs; zero-MC Stage~1/2 certified sets ($I_k,O_k$); self-diagnosing width $W_j=R_j-M_j$ &
 Non-conservative continuous pathway accumulation via immediate-predecessor topological pass; modular $B,S,\tau$ adapters; shared-ancestry overlap explicitly diagnosed &
-Core \& Stg.~1: $O(|V|+|E|)$;\newline
-Stg.~2: $|U_k^{(1)}|$ passes of $O(|V|+|E|)$\\
+Core: $O(|V|+|E|)$;\newline
+Stg.~1: $O(|V|+|E|+|C|\log|C|)$;\newline
+Stg.~2: $O(|U_k^{(1)}|(|V|+|E|)+|C|\log|C|)$\\
 \end{longtable}
 \endgroup

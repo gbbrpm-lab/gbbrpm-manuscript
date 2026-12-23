@@ -3,48 +3,54 @@
 \refstepcounter{section}
 \phantomsection
 \label{app:prototype-contract}
-\addcontentsline{toc}{appendixtitle}{Appendix E. Prototype Contract and Planned Verification}
+\addcontentsline{toc}{appendixtitle}{Appendix E. Prototype Contract and Functional Verification}
 
 {
 \centering
 \textbf{APPENDIX E}\\
-\textbf{Supporting Prototype Contract and Planned Verification}\par
+\textbf{Supporting Prototype Contract and Functional Verification}\par
 }
 \vspace{\baselineskip}
 
 \subsection{Scope and Trace Contract}
 
-This is a supporting design and verification plan, not a completed test
-report. Prototype work will be limited to input validation, engine integration,
-and inspection of evaluated quantities. The planned mechanism experiments
-will take priority over additional presentation features.
+This appendix documents the supporting prototype contract and completed
+functional verification scope (76/76 passing automated backend checks;
+Section~4.1), distinguishing the \texttt{gbbrpm} Python package version
+(\texttt{0.1.0}) from the \texttt{v2.0.0-protocol-freeze} benchmark release
+tag. Prototype scope was limited to input validation, engine integration, and
+inspection of evaluated quantities so that mechanism experiments took priority
+over additional presentation features.
 
-Synthetic and imported DAGs will share one schema. Explicit susceptibility
-will be displayed as supplied. The service will return its topological order
-and engine-computed $B$, $Q$, and $R$ quantities, with one source-or-aggregate
-settlement record per node and one transfer record per edge. A receiving node
-may appear in several transfer records. Trace assembly will not repeat the
-propagation evaluation, but its processing and storage costs will be recorded.
+Synthetic and imported DAGs share one schema (requiring at least one directed
+edge, \texttt{min\_length=1}, in the prototype import payload and enforcing
+fail-closed \texttt{S} XOR \texttt{(L,C)} rejection, while the underlying core
+engine also supports edgeless DAGs). Explicit susceptibility is displayed as
+supplied. The service returns its topological order and engine-computed $B$,
+$Q$, and $R$ quantities, with one source-or-aggregate settlement record per
+node and one transfer record per edge. A receiving node may appear in several
+transfer records. Trace assembly does not repeat the propagation evaluation,
+and its processing and storage costs are tracked separately.
 
 \subsection{Presentation Boundary}
 
-Optional replay will present stored results without changing inputs, final
+Optional replay presents stored results without changing inputs, final
 states, or rankings. Independent branches may progress concurrently; a
-receiving state will settle after its incoming contributions arrive.
-Interpolated readouts will be presentation values, checked against engine
-quantities only after settlement. Display timing will not represent physical
-propagation speed. Supported completion, cancellation, and reduced-motion
-behavior will be documented for the tested revision.
+receiving state settles after its incoming contributions arrive. Interpolated
+readouts are presentation values, checked against engine quantities only
+after settlement. Display timing does not represent physical propagation
+speed. Supported completion, cancellation, and reduced-motion behavior were
+documented for the tested revision.
 
-\subsection{Verification and Outstanding Evidence}
+\subsection{Functional Verification Record and Scope Boundaries}
 
-The verification record will retain engine/prototype revisions, fixtures,
-expected quantities, tolerances, and test evidence. It will cover N1--N5
-numerical agreement and trace coverage, selected receiving-state
-reconstruction, valid imports, invalid-input rejection, predecessor-settlement
-order, concurrent branches, input non-mutation, and settled-value agreement
-across display modes. Frontend build and edit/run checks will be complemented
-by automated and manual browser inspection recorded for the tested revision.
-Functional checks will not establish operational utility or deployment
-readiness.
+The verification record retains engine/prototype revisions, fixtures,
+expected quantities, tolerances, and automated test evidence (76/76 backend
+checks passing; Section~4.1). It covers N1--N5 numerical agreement and trace
+coverage, selected receiving-state reconstruction, valid imports,
+invalid-input rejection, predecessor-settlement order, concurrent branches,
+input non-mutation, and settled-value agreement across display modes.
+Frontend build and edit/run checks were complemented by automated and browser
+inspection recorded for the tested revision. Functional checks do not
+establish operational utility or deployment readiness.
 

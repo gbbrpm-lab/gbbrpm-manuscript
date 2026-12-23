@@ -1,0 +1,67 @@
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\emergencystretch=1.5em
+\begin{longtable}{@{}>{\raggedright\arraybackslash\hspace{0pt}}p{0.15\dimexpr\textwidth-10\tabcolsep\relax}
+>{\raggedright\arraybackslash\hspace{0pt}}p{0.16\dimexpr\textwidth-10\tabcolsep\relax}
+>{\raggedright\arraybackslash\hspace{0pt}}p{0.15\dimexpr\textwidth-10\tabcolsep\relax}
+>{\raggedright\arraybackslash\hspace{0pt}}p{0.19\dimexpr\textwidth-10\tabcolsep\relax}
+>{\raggedright\arraybackslash\hspace{0pt}}p{0.15\dimexpr\textwidth-10\tabcolsep\relax}
+>{\raggedright\arraybackslash\hspace{0pt}}p{0.20\dimexpr\textwidth-10\tabcolsep\relax}@{}}
+\caption{Theoretical and algorithmic positioning of Two-Stage Deterministic Certified Top-$k$ Screening against five established reliability, screening, and top-$k$ method families.}
+\label{tab:screening-positioning}\\
+\toprule
+\textbf{Method Family} & \textbf{Canonical References} & \textbf{Target Problem} & \textbf{Refinement Space \& Single-Node Cost} & \textbf{Worst-Case Complexity \& Sampling} & \textbf{Formal Guarantee}\\
+\midrule
+\endfirsthead
+\caption[]{Theoretical and algorithmic positioning of Two-Stage Deterministic Certified Top-$k$ Screening (continued).}\\
+\toprule
+\textbf{Method Family} & \textbf{Canonical References} & \textbf{Target Problem} & \textbf{Refinement Space \& Single-Node Cost} & \textbf{Worst-Case Complexity \& Sampling} & \textbf{Formal Guarantee}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Network Reliability Factoring / B\&B &
+\citet{barlow1975}; \citet{satyanarayana1983}; \citet{colbourn1987} &
+Exact or $\epsilon$-bounded reliability of a single target or full network &
+Exponential branching over $2^{|V|+|E|}$ edge deletion/contraction states; exact evaluation is \#P-hard &
+$O(2^{|E|})$ per target; zero sampling (deterministic) &
+Exact or deterministic $\epsilon$-interval per query; no global top-$k$ order-statistic pruning across $|C|$ candidates\\
+\addlinespace
+Convex Safe Screening (SAFE) &
+\citet{elghaoui2012} &
+Eliminating zero primal features ($\beta_j^*=0$) in sparse convex optimization &
+Dual feasible sphere/dome bounding $|\mathbf{x}_j^\top \theta^*|<1$; polynomial KKT / dual-gap checks &
+Polynomial per iterate; zero sampling (deterministic) &
+Deterministic zero-false-exclusion feature elimination in convex optimization; not discrete \#P-hard top-$k$ selection\\
+\addlinespace
+Database Top-$k$ Aggregation (TA / NRA) &
+\citet{fagin2003} &
+Top-$k$ items under monotone aggregation of $m$ sorted attribute lists &
+Sorted list scan tightening per-item $[L_j, U_j]$; $O(m)$ cheap random access for exact score &
+$O(|C|\cdot m)$ scan; zero sampling (deterministic) &
+Instance-optimal I/O for cheaply evaluable aggregates; inapplicable when single-node $\pi_j$ is \#P-hard\\
+\addlinespace
+Adaptive Stochastic Top-$k$ (Hoeffding Races / LUCB) &
+\citet{maron1994}; \citet{kalyanakrishnan2012} &
+Top-$k$ arms maximizing unknown expectations via sequential pulls &
+Adaptive sample allocation shrinking two-sided CIs $[\hat{\mu}_j\pm c_t]$; $O(1)$ noisy oracle pull &
+$O(\sum_j \Delta_j^{-2}\log\frac{|C|}{\delta})$ (unbounded as $\Delta_j\to 0$); sampling mandatory for every arm &
+Probabilistic $(\epsilon,\delta)$-PAC ($\delta>0$); requires two-sided $2h$ separation margin\\
+\addlinespace
+Influence Maximization (CELF / MIA) &
+\citet{kempe2003}; \citet{leskovec2007}; \citet{chen2010mia} &
+Seed-set selection $\arg\max_{|S|=k}\sigma(S)$ (submodular source optimization) &
+Lazy marginal-gain queue (CELF) or thresholded MIA trees; exact $\sigma(S)$ is \#P-hard &
+MC/RR-set sampling (or heuristic MIA); polynomial in $|V|,|E|,\epsilon^{-2}$ &
+$(1-1/e-\epsilon)$-approximation w.h.p.\ for source selection; distinct from fixed-input receiver ranking\\
+\addlinespace
+\textbf{Two-Stage Certified Top-$k$ Screening (This Study)} &
+Chapter~3 (Eqs.~3-13--3-14f; Theorems~3.1--3.3; Remark~3.1) &
+Fixed-input receiving-state top-$k$ over $C=\{j:B_j=0\}$ under \#P-hard $\pi_j$ &
+Two-tier polynomial topological bound space: global $[M_j,R_j]$ $\to$ targeted $[T_j,R_j]$ strictly on $U_k^{(1)}$; single-node $\pi_j$ is \#P-hard \citep{valiant1979,provan1983} &
+$O\bigl((1+|U_k^{(1)}|)(|V|+|E|)+|C|\log|C|\bigr)$ (strictly polynomial; no state branching); zero MC trials on all certified nodes &
+Deterministic ($\delta=0$, tie-invariant) soundness, exact full-tree losslessness (Theorem~3.2), one-sided margin immunity, and zero-MC top-$k$ regret certificate (Theorem~3.3)\\
+\end{longtable}
+\endgroup

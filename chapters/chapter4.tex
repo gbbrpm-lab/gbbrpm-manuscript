@@ -19,18 +19,24 @@ outcomes and earlier exploratory diagnostics are never conflated.
 \label{sec:v2-protocol-audit}
 
 Before any held-out evaluation seed (\texttt{1001--1020}) was executed,
-the complete computational contract---covering the core engine,
-Compressed Sparse Row (CSR) kernels, synthetic DAG generators, exact
-enumeration and bit-packed Monte Carlo references, matched comparators,
-Two-Stage Deterministic Certified Top-$k$ Screening, and frozen public
-inputs---was locked under Git tag \texttt{v2.0.0-protocol-freeze} with
-a cryptographic SHA-256 manifest spanning \texttt{35/35} tracked files
-(plus external SHA-256 verification of the restricted DPWH and Caltech
-source archives without exporting restricted payloads into version
-control). Automated pre-freeze verification confirmed \texttt{88/88}
+the complete computational contract---covering the core engine (\texttt{gbbrpm}
+Python package \texttt{0.1.0}), Compressed Sparse Row (CSR) kernels, synthetic
+DAG generators, exact enumeration and bit-packed Monte Carlo references,
+matched comparators, Two-Stage Deterministic Certified Top-$k$ Screening, and
+frozen public inputs---was locked under versioned Git release tag
+\texttt{v2.0.0-protocol-freeze} (execution commit \texttt{0b986e4}, where
+generated result artifacts in the working tree set
+\texttt{working\_tree\_dirty=true} before archival tagging at
+\texttt{v2.0.0-heldout-eval}, commit \texttt{76ae58c}) with a cryptographic
+SHA-256 manifest spanning \texttt{35/35} tracked files (plus external SHA-256
+verification of the restricted DPWH and Caltech source archives without
+exporting restricted payloads into version control; clean replication uses
+\texttt{git clone} with repository \texttt{.gitattributes} and EOL-aware text
+hash verification so LF/CRLF line-ending normalization does not distort raw
+text digests). Automated pre-freeze verification confirmed \texttt{88/88}
 passing tests in the core \texttt{pytest} suite, \texttt{5/5} passing
 legacy analytical/behavioral verification scripts, and \texttt{76/76}
-passing automated checks in the interactive research prototype
+passing automated backend checks in the interactive research prototype
 (\texttt{gbbrpm-prototype}), establishing fail-closed rejection of
 cycles, self-loops, non-finite inputs, and dual $S+L/C$ specifications,
 exact numerical parity between the reference DataFrame engine and the
@@ -42,16 +48,18 @@ development seed \texttt{41}, peak traced heap memory $46.49\text{ MB}$,
 elapsed runtime $25.27\text{ s}$) measured bit-packed Monte Carlo
 throughput of $219.95\text{ million}$ edge-trials/s at $|V|=250$ and
 extrapolated $26.30\text{ min}$ single-core ($4.38\text{ min}$ on
-$8$ workers) for the full $4,316$-scenario primary inventory
-($88.86\text{ billion}$ edge-trials). Because the full inventory proved
-feasible without scenario reduction, no pre-registered protocol scope
-was pruned. Executing the entire held-out evaluation bundle
-($3,060$ total evaluations across held-out uniform DAGs, held-out
-heterogeneous DAGs, stochastic \texttt{Express 4.18.2}, and independent
-$N=1{,}000{,}000$ precision audits) required $175.59\text{ s}$
-($2.93\text{ min}$) on $8$ CPU workers under Python~3.13.14 on
-Windows~11 (12 logical AMD64 cores), with all \texttt{35/35} frozen
-file hashes passing pre-run verification.
+$8$ workers) for the full $4,316$-scenario primary inventory plus $48$
+precision audits ($78.78\text{ billion}$ primary stochastic edge-trials
+excluding the $560$ exact branch controls, plus $10.08\text{ billion}$
+precision-audit edge-trials, totaling $88.86\text{ billion}$ combined
+edge-trials). Because the full inventory proved feasible without scenario
+reduction, no pre-registered protocol scope was pruned. Executing the entire
+held-out evaluation bundle ($3,060$ total evaluations across held-out uniform
+DAGs, held-out heterogeneous DAGs, stochastic \texttt{Express 4.18.2}, and
+independent $N=1{,}000{,}000$ precision audits) required $175.59\text{ s}$
+($2.93\text{ min}$) on $8$ CPU workers under Python~3.13.14 on Windows~11
+(12 logical AMD64 cores), with all \texttt{35/35} frozen file hashes passing
+pre-run verification.
 
 \input{tables/paper_v2/table_v2_inventory_and_assertions}
 
@@ -61,12 +69,14 @@ $4,316$ primary benchmark scenarios ($1,304$ development controls and
 $3,012$ held-out/real-topology runs), all $48$ independent $1\text{M}$-trial
 precision audits, and all $115$ real-domain instantiation scenarios
 ($4,479$ evaluations in total), the study recorded \textbf{zero}
-receiving-state bracket violations ($M_j \le T_j \le R_j \le H_j$
-within $10^{-12}$ tolerance), \textbf{zero} \citet{abbe2020} lower-bound
-violations, and \textbf{zero} false top-$k$ certifications across every
-tested budget fraction $f \in \{0.10, 0.20, 0.30\}$ against both the
-analytic $[T_j, R_j]$ bracket and nonempty Hoeffding-intersected
-reference intervals.
+deterministic receiving-state bracket violations ($M_j \le T_j \le R_j \le H_j$
+within $10^{-12}$ tolerance across $100\%$ of runs), \textbf{zero}
+\citet{abbe2020} lower-bound violations (verified against exact $\pi_j$ on
+enumerable controls and against the intersected upper bound $U'_j+\epsilon$ on
+MC suites), and \textbf{zero} false top-$k$ certifications across every
+tested budget fraction $f \in \{0.10, 0.20, 0.30\}$ against exact $\pi_j$ on
+enumerable controls, analytic $[T_j, R_j]$ on $100\%$ of runs, and intersected
+Hoeffding intervals on every scenario with zero empty intersections.
 
 Consistent with the preregistered non-repair policy
 (Section~\ref{analysis-reproducibility}), empty intersections between
@@ -75,14 +85,15 @@ interval $[\hat{\pi}_j - h, \hat{\pi}_j + h]$ were logged without
 silent clamping. Across all $3,012$ primary held-out evaluations,
 exactly \textbf{one} node produced an empty Hoeffding intersection
 (scenario \texttt{dag\_\allowbreak uniform|\allowbreak eval|\allowbreak layered|\allowbreak n=250|\allowbreak seed=1003|\allowbreak w=0.25|\allowbreak B=0.5},
-occurring on a non-candidate source node with $B_j > 0$, leaving
-\textbf{zero} affected candidate nodes in $C=\{B_j=0\}$), mirroring
-one non-candidate source node in the $720$ development controls and
+occurring on a non-candidate source node with $B_j > 0$, where $\pi_j = B_j$
+exactly, leaving \textbf{zero} affected candidate nodes in $C=\{B_j=0\}$),
+mirroring one non-candidate source node in the $720$ development controls and
 \textbf{zero} empty intersections across all $48$ independent
-$1\text{M}$-trial precision audits. At a $5\%$ family-wise Hoeffding
-tail rate across thousands of scenarios, two non-candidate tail
-excursions in $4,316$ runs lie well below the conservative union bound
-and confirm statistical honesty rather than bracket failure.
+$1\text{M}$-trial precision audits. Because a nominal $\alpha=0.05$
+family-wise tail ceiling permits up to $\sim 188$ exceedances across $3,756$
+stochastic runs under tight bounds, observing only two sampling-tail
+excursions at exact source nodes reflects Hoeffding conservatism and
+confirms statistical honesty rather than bracket failure.
 
 \subsection{Matched Shared-vs.-Independent Branch Dependence Controls}
 \label{sec:v2-matched-branch}
@@ -134,9 +145,11 @@ Monotone $W_j$ Alignment.} Whenever the shared origin was deterministic
 given the active source, causing $R_j - \pi_j$ to collapse identically
 to $0.0$. Furthermore, within these controlled branch topologies where
 reconvergence is the sole source of multi-branch width, the nodewise
-Spearman correlation between the zero-cost scalar width
+Spearman correlation between the no-extra-pass scalar width
 $W_j = R_j - M_j$ and true upper slack $R_j - \pi_j$ equaled
-$1.0000$ across all matched instances.
+$1.0000$ across all $n = 168 / 280$ non-degenerate shared-origin scenarios
+(excluding the $112$ degenerate zero-slack controls at $m=1$ or $b=1.0$ where
+upper slack is identically constant at $0.0$).
 \end{enumerate}
 
 \subsection{Held-Out Uniform-DAG Bracket Tightness and Comparator Ranking}
@@ -160,22 +173,29 @@ averaging the $12$ $(w, B)$ conditions per topology.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.96\textwidth]{figures/v2/fig_v2_bracket_tightness.pdf}
-\caption{Held-out uniform-DAG receiving-state bracket tightness ($2,880$ scenarios; $240$ graph replicates): decomposition of scalar width $W_j = R_j - M_j$ and tree width $R_j - T_j$ into upper slack $R_j - \pi_j$ and lower slack $\pi_j - T_j$ across topology families, graph sizes, and weight regimes.}
+\caption{Held-out uniform-DAG receiving-state bracket tightness ($2,880$ scenarios; $240$ graph replicates): decomposition of scalar width $W_j = R_j - M_j$ and tree width $R_j - T_j$ into estimated upper slack $R_j - \widehat{\pi}_j$ and lower slack $\widehat{\pi}_j - T_j$ across topology families, graph sizes, and weight regimes.}
 \label{fig:v2-bracket-tightness}
 \end{figure}
 
 Table~\ref{tab:v2-bracket-tightness} and
 Figure~\ref{fig:v2-bracket-tightness} reveal a striking asymmetry inside
 the analytic receiving-state bracket $M_j \le T_j \le \pi_j \le R_j$:
-across all $240$ held-out graph replicates, the mean scalar bracket
-width was $W_j = R_j - M_j = 0.1125 \pm 0.0445$ (median $0.1374$,
+across all $240$ held-out graph replicates (evaluated against the
+$N=100{,}000$-trial Monte Carlo reference $\widehat{\pi}_j$), the mean scalar
+bracket width was $W_j = R_j - M_j = 0.1125 \pm 0.0445$ (median $0.1374$,
 IQR $0.0868$), which Stage~2 tree refinement compressed by $60.0\%$ to
-mean tree width $R_j - T_j = 0.0450 \pm 0.0310$. Crucially,
-\textbf{$86.7\%$ of the tree width lay below $\pi_j$} (mean lower slack
-$\pi_j - T_j = 0.0390 \pm 0.0278$; mean $\pi_j - M_j = 0.1065$), while
-GBBRPM's actual mean one-sided upper slack was only
-$R_j - \pi_j = 0.0060 \pm 0.0052$ (mean MAE $0.00636$, versus $0.0392$
-for $T_j$ and $0.0466$ for \citealp{abbe2020}).
+mean tree width $R_j - T_j = 0.0450 \pm 0.0310$. Notably,
+\textbf{$86.7\%$ of the tree width lay below $\widehat{\pi}_j$} (mean
+estimated lower slack $\widehat{\pi}_j - T_j = 0.0390 \pm 0.0278$; mean
+$\widehat{\pi}_j - M_j = 0.1065$, accounting for $94.7\%$ of $W_j$), while
+GBBRPM's mean estimated one-sided upper slack was only
+$R_j - \widehat{\pi}_j = 0.0060 \pm 0.0052$ (mean MAE $0.00636$, versus
+$0.0392$ for $T_j$ and $0.0466$ for \citealp{abbe2020}). Across edge-weight
+strata, the slack-asymmetry ratio $(\widehat{\pi}_j - T_j)/(R_j - \widehat{\pi}_j)$
+spanned $197.8\times$ ($w=0.05$), $101.8\times$ ($w=0.10$), $28.6\times$
+($w=0.20$), $20.7\times$ ($w=0.25$), $7.2\times$ ($w=0.50$), and $5.0\times$
+($w=0.75$), providing the empirical mechanism predicted by the dual regret
+certificate of Theorem~3.3 (Equation~(3-14f)).
 
 Stratification by topology, edge weight, and source uncertainty
 confirms the dependence mechanisms predicted by $H_1$:
@@ -206,33 +226,48 @@ than under deterministic sources ($B=1.00$, $R-\pi = 0.00119$).
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.96\textwidth]{figures/v2/fig_v2_fixed_budget_ranking.pdf}
-\caption{Fixed-budget top-$k$ selection regret ($\operatorname{Regret}_k$), captured activation mass, and rank correlation across GBBRPM ($R_j$) and matched comparators on $2,880$ held-out uniform-DAG scenarios ($240$ graph replicates).}
+\caption{Fixed-budget top-$k$ selection regret ($f\in\{0.10,0.20,0.30\}$) and tie-aware Spearman rank correlation across the $2,880$ held-out uniform-DAG scenarios ($240$ graph replicates). Single-pass GBBRPM ($R_j$) consistently achieved the lowest estimated regret and highest rank correlation across families and budgets.}
 \label{fig:v2-fixed-budget-ranking}
 \end{figure}
 
 Table~\ref{tab:v2-comparator-ranking} and
 Figure~\ref{fig:v2-fixed-budget-ranking} report fixed-budget candidate
 selection ($C = \{B_j = 0\}$, evaluated across $100$ shared
-outcome-independent tie permutations using seed~\texttt{140}) and
-whole-graph rank correlation against $\pi_j$. Across all three budget
-fractions $f \in \{0.10, 0.20, 0.30\}$, GBBRPM ($R_j$) achieved the
-lowest fixed-budget regret and highest captured activation mass among
-all seven deterministic methods. At the primary $f=0.20$ budget,
-GBBRPM attained mean regret $0.00742 \pm 0.0075$ (capture $50.59\%$)
-and mean Spearman rank correlation $\rho = 0.9833 \pm 0.0143$,
-substantially outperforming the target-specific tree lower bound $T_j$
-(regret $0.1483$, $20.0\times$ higher; $\rho = 0.8992$), clipped
-additive aggregation $H_j$ (regret $0.2889$, $38.9\times$ higher;
-$\rho = 0.9554$), the \citet{abbe2020} DAG lower bound (regret
-$0.2968$, $40.0\times$ higher; $\rho = 0.9149$), the ancestry-aware
-diagnostic (regret $0.5590$, $75.3\times$ higher; $\rho = 0.8586$),
-the local-upstream recursion ablation (regret $0.9185$, $123.8\times$
-higher; $\rho = 0.6810$), and recursive maximum $M_j$ (regret $0.9332$,
-$125.8\times$ higher; $\rho = 0.8198$). In paired graph-replicate
-comparisons at $f=0.20$, $R_j$ strictly achieved lower regret than
-every comparator on $97.5\%$ to $100.0\%$ of the $240$ topologies
-($97.5\%$ vs.\ $T_j$, $98.3\%$ vs.\ Abbe, $98.8\%$ vs.\ local-upstream,
-$99.6\%$ vs.\ ancestry and $M_j$, and $100.0\%$ vs.\ $H_j$).
+outcome-independent tie permutations using seed~\texttt{140}; local-only
+scoring $R_j = B_j$ is identically zero on $C$ and therefore omitted from
+candidate-set comparisons, leaving seven non-degenerate methods) and
+whole-graph rank correlation estimated against $\widehat{\pi}_j$. Across all
+three budget fractions $f \in \{0.10, 0.20, 0.30\}$, GBBRPM ($R_j$) achieved
+the lowest estimated fixed-budget regret and highest captured activation mass
+among all seven evaluated deterministic methods. At the primary $f=0.20$
+budget, GBBRPM attained mean regret $0.00742 \pm 0.0075$ (non-parametric
+median $0.00497$ [IQR $0.00685$], capture $50.59\%$) and mean Spearman rank
+correlation $\rho = 0.9833 \pm 0.0143$, substantially outperforming the
+target-specific tree lower bound $T_j$ (regret $0.1483$, median $0.0454$,
+$20.0\times$ higher mean; $\rho = 0.8992$), clipped additive aggregation $H_j$
+(regret $0.2889$, median $0.1905$, $38.9\times$ higher; $\rho = 0.9554$), the
+\citet{abbe2020} DAG lower bound (regret $0.2968$, median $0.1288$,
+$40.0\times$ higher; $\rho = 0.9149$), the ancestry-aware diagnostic (regret
+$0.5590$, median $0.3672$, $75.3\times$ higher; $\rho = 0.8586$), the
+local-upstream recursion ablation (regret $0.9185$, median $0.3114$,
+$123.8\times$ higher; $\rho = 0.6810$), and recursive maximum $M_j$ (regret
+$0.9332$, median $0.6538$, $125.8\times$ higher; $\rho = 0.8198$). Crucially,
+isolating the hardest high-reconvergence stratum ($w \in \{0.50, 0.75\}$)
+confirms that this gap is \emph{not} driven by easy low-weight regimes: at
+$w \ge 0.50$, GBBRPM maintained mean regret $0.01942 \pm 0.02158$ (median
+$0.01327$ [IQR $0.01780$]) versus $0.41501$ ($21.4\times$, median $0.11674$)
+for $T_j$, $0.85235$ ($43.9\times$, median $0.55438$) for $H_j$, $0.86449$
+($44.5\times$, median $0.37978$) for \citet{abbe2020}, $1.05493$ ($54.3\times$)
+for ancestry, $1.87978$ ($96.8\times$) for $M_j$, and $2.20397$ ($113.5\times$)
+for local-upstream. In paired graph-replicate comparisons at $f=0.20$, $R_j$
+strictly achieved lower regret than every comparator on $97.5\%$ to $100.0\%$
+of the $240$ topologies ($97.5\%$ vs.\ $T_j$, $98.3\%$ vs.\ Abbe, $98.8\%$
+vs.\ local-upstream, $99.6\%$ vs.\ ancestry and $M_j$, and $100.0\%$ vs.\
+$H_j$). This empirical separation is explained theoretically by Theorem~3.3
+(Equation~(3-14f)): $R_j$'s top-$k$ regret is bounded solely by small upper
+slack on uncertified top-$k$ slots, whereas lower-bound rankers ($T_j$, Abbe,
+$M_j$) are penalized by $5\times$--$198\times$ larger lower slack on missed
+multi-path candidates.
 
 Two mechanism findings explain this separation:
 \begin{enumerate}[label=\arabic*.,leftmargin=*]
@@ -252,22 +287,31 @@ Ancestry-Diagnostic Tradeoffs.} Although GBBRPM dominated aggregate
 ranking accuracy, shared-ancestry collapse still generated measurable
 \emph{interval-resolved pairwise rank reversals} ($R_a > R_b$ while the
 entire Hoeffding interval of $\pi_a$ lay strictly below that of $\pi_b$)
-in $696/2,880$ held-out scenarios ($24.17\%$). Across all
-$18,943,293$ Hoeffding-resolved strict model pairs, $37,489$ pairs
+in $696/2,880$ held-out scenarios ($24.17\%$). Across all $18,943,293$ Hoeffding-resolved strict model pairs, $37,489$ pairs
 reversed, yielding a pooled reversal rate of $0.198\%$ ($0.001979$;
-replicate mean $0.523\%$), while $13.30\%$ of all valid candidate pairs
-($2,906,873 / 21,850,560$) remained statistically unresolved within the
-$N=100{,}000$ Hoeffding margin. Reversals were heavily concentrated in
-high-weight, uncertain-source regimes: $694$ of the $696$ reversal
-scenarios occurred at $w \in \{0.50, 0.75\}$ ($359$ at $w=0.50$, $335$
-at $w=0.75$, only $2$ at $w=0.25$, and $0$ for $w \le 0.20$), and
-$466$ occurred at $B=0.50$ (pooled rate $0.313\%$) versus $230$ at
-$B=1.00$ ($0.082\%$), peaking in Layered ($285$ scenarios, $0.311\%$)
-and Preferential Attachment ($185$ scenarios, $0.225\%$) over Forward
-DAGs ($226$ scenarios, $0.063\%$). Notably, the connected-component
-ancestry diagnostic did \emph{not} outperform scalar $R_j$: by pruning
-secondary paths within shared-origin components, it discarded genuine
-multi-path cumulative activation and raised $f=0.20$ regret to $0.5590$.
+replicate mean $0.523\%$), while $2,906,873 / 21,850,560$ ($13.30\%$) of all
+valid candidate pairs---and $1,589,335 / 20,532,628$ ($7.74\%$) of strict-$R$
+pairs---remained statistically unresolved within the $N=100{,}000$ Hoeffding
+margin. Reversals were heavily concentrated in high-weight, uncertain-source
+regimes: $694$ of the $696$ reversal scenarios occurred at
+$w \in \{0.50, 0.75\}$ ($359/480$ at $w=0.50$, pooled rate $0.562\%$;
+$335/480$ at $w=0.75$, pooled rate $0.605\%$; only $2/480$ at $w=0.25$ [$1$ at
+$B=0.50$ and $1$ at $B=1.00$]; and $0/1,440$ across
+$w \in \{0.05, 0.10, 0.20\}$, i.e., $0/480$ per weight stratum). Across
+initial-activation settings, $466/1,440$ scenarios ($32.4\%$, accounting for
+$67.0\%$ of reversal-bearing scenarios; pooled pair rate $0.313\%$) occurred
+at $B=0.50$ versus $230/1,440$ ($16.0\%$; pooled pair rate $0.082\%$) at
+$B=1.00$, peaking in Layered ($285$ scenarios, $0.311\%$) and Preferential
+Attachment ($185$ scenarios, $0.225\%$) over Forward DAGs ($226$ scenarios,
+$0.063\%$). Unlike the single-split matched-branch controls where $b=1$ forces
+exact collapse, general multi-hop DAGs still retain residual reversals at
+$B=1.00$ because upstream edge attenuation ($w < 1$) renders intermediate
+branching vertices stochastically uncertain ($\pi_v \in (0,1)$) prior to
+downstream reconvergence, activating $\Delta_j^{\mathrm{FKG}} > 0$ per
+Theorem~3.1. Notably, the connected-component ancestry diagnostic did
+\emph{not} outperform scalar $R_j$: by pruning secondary paths within
+shared-origin components, it discarded genuine multi-path cumulative
+activation and raised $f=0.20$ regret to $0.5590$.
 \end{enumerate}
 
 \subsection{Two-Stage Deterministic Certified Top-\texorpdfstring{$k$}{k} Screening and \texorpdfstring{$W_j$}{Wj} Self-Diagnosis}
@@ -278,17 +322,18 @@ cause reversals, Two-Stage Deterministic Certified Top-$k$ Screening
 exploits the proven bracket $M_j \le T_j \le \pi_j \le R_j$ to partition
 candidates into provably certified top-$k$ inclusions ($I_k$), provably
 certified exclusions ($O_k$), and an explicit uncertified boundary band
-($U_k$) without executing a single Monte Carlo trial. Stage~1 applies
-the $O(|V|+|E|)$ scalar bracket $[M_j, R_j]$; Stage~2 computes the
-tighter target-specific in-arborescence bound $T_j$ \emph{exclusively}
-for nodes surviving inside the Stage~1 boundary band $U_k^{(1)}$.
+($U_k$) without executing a single Monte Carlo trial. Stage~1 applies the $O(|V|+|E|+|C|\log|C|)$ scalar bracket $[M_j, R_j]$;
+Stage~2 computes the tighter target-specific in-arborescence bound $T_j$
+\emph{exclusively} for nodes surviving inside the Stage~1 boundary band
+$U_k^{(1)}$, achieving the identical certified partition as full-tree
+screening by Theorem~3.2.
 
 \input{tables/paper_v2/table_v2_certified_screening}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.96\textwidth]{figures/v2/fig_v2_certified_screening.pdf}
-\caption{Two-Stage Deterministic Certified Top-$k$ Screening performance on $2,880$ held-out scenarios: Stage~1 versus Stage~2 deterministic resolution fractions, full-certification rates, and wall-clock speedups relative to full-graph $T_j$ and $N=100{,}000$ Monte Carlo.}
+\caption{Two-Stage Deterministic Certified Top-$k$ Screening performance on $2,880$ held-out scenarios ($8,640$ screening evaluations; zero false certifications): Stage~1 ($O(|V|+|E|+|C|\log|C|)$) versus Stage~2 deterministic resolution fractions, full-certification rates, and solver-core wall-clock speedups relative to full-graph $T_j$ and $N=100{,}000$ Monte Carlo.}
 \label{fig:v2-certified-screening}
 \end{figure}
 
@@ -297,78 +342,123 @@ Figure~\ref{fig:v2-certified-screening} demonstrate the operational
 effectiveness of two-stage screening across all $8,640$ held-out
 screening evaluations ($2,880$ scenarios $\times$ $3$ budgets):
 \begin{itemize}[leftmargin=*]
-\item \textbf{Zero False Certifications and Large Boundary-Band
-Contraction.} False certifications equaled \textbf{zero} across all
-$8,640$ evaluations. At the primary $f=0.20$ budget, Stage~1 scalar
+\item \textbf{Zero False Certifications, Lossless Work Avoidance, and Large
+Boundary-Band Contraction.} False certifications equaled \textbf{zero} across
+all $8,640$ evaluations. At the primary $f=0.20$ budget, Stage~1 scalar
 filtering deterministically resolved $\mathrm{Res}_{S1} = 47.5\% \pm 17.7\%$
-($0.4745$) of candidate nodes in $O(|V|+|E|)$ time. Targeted Stage~2
-tree refinement lifted deterministic resolution to
-$\mathrm{Res}_{S2} = 78.9\% \pm 11.4\%$ ($0.7891$)---a $+31.5\text{ pp}$
-($+0.3146$) boundary-band contraction---and expanded full top-$k$
-certification ($|U_k^{(2)}| = 0$, requiring zero downstream MC work)
-nearly sevenfold from $2.43\%$ in Stage~1 to $16.25\%$ ($16.2\%$) in
-Stage~2. Similar gains held at $f=0.10$ ($\mathrm{Res}_{S1}=50.2\% \to
-\mathrm{Res}_{S2}=82.1\%$, $+31.9\text{ pp}$, $12.1\%$ full cert.) and
-$f=0.30$ ($\mathrm{Res}_{S1}=44.4\% \to \mathrm{Res}_{S2}=72.0\%$,
-$+27.6\text{ pp}$, $7.6\%$ full cert.).
-\item \textbf{Topology-Dependent Gains and Wall-Clock Speedups.}
-Stage~2 refinement delivered its largest resolution lift in Preferential
-Attachment DAGs ($24.3\% \to 72.7\%$ at $f=0.20$, $+48.4\text{ pp}$,
-$19.9\%$ full cert.), where Stage~1 scalar $M_j$ is loose on hub-fed
-paths but targeted $T_j$ tightens dramatically. Forward DAGs reached
+($0.4745$) of candidate nodes in $O(|V|+|E|+|C|\log|C|)$ time---primarily
+pruning the lower tail ($56.0\% \pm 20.1\%$ of non-top-$k$ candidates
+certified OUT and $14.4\% \pm 20.8\%$ of top-$k$ slots certified IN) and
+thereby saving $47.5\%$ of candidate tree builds ($52.7\%$ of full-graph $|V|$
+tree builds) with zero lost certifications (Theorem~3.2). Targeted Stage~2
+tree refinement lifted certified-IN coverage $4.3\times$ (to
+$62.3\% \pm 24.6\%$ of top-$k$ slots) and certified-OUT coverage to
+$83.2\% \pm 10.8\%$, strictly shrinking $U_k$ in $94.55\%$ of scenarios
+($95.94\%$ at $f=0.10$, $93.68\%$ at $f=0.30$), lifting total deterministic
+resolution to $\mathrm{Res}_{S2} = 78.9\% \pm 11.4\%$ ($0.7891$; a
+$+31.5\text{ pp}$ [$+31.46\text{ pp}$ from unrounded means] contraction), and
+expanding exact full top-$k$ certification ($|U_k^{(2)}| = 0$, requiring zero
+downstream MC work) nearly sevenfold from $2.43\%$ in Stage~1 to $16.25\%$
+($468/2,880$) in Stage~2. Similar gains held at $f=0.10$
+($\mathrm{Res}_{S1}=50.2\% \to \mathrm{Res}_{S2}=82.1\%$, $+31.9\text{ pp}$,
+$12.1\%$ full cert.) and $f=0.30$ ($\mathrm{Res}_{S1}=44.4\% \to
+\mathrm{Res}_{S2}=72.0\%$, $+27.6\text{ pp}$, $7.6\%$ full cert.).
+\item \textbf{Deterministic Certification Outperforming $10^5$-Trial MC Noise.}
+Across the $468/2,880$ ($16.25\%$) held-out scenarios where Stage~2 achieved
+$100\%$ deterministic top-$k$ certification at $f=0.20$ ($U_k^{(2)} = \emptyset$,
+guaranteeing $\operatorname{Regret}_k(R; \pi) = 0$ identically by
+Theorem~3.3), \textbf{$71/468$ ($15.2\%$)} still suffered spurious top-$k$
+boundary flips under $10^5$-trial bit-packed Monte Carlo (max noise regret
+$0.00856$; $0/71$ statistically resolved beyond Hoeffding noise; likewise
+$24/348 = 6.9\%$ at $f=0.10$ and $6/218 = 2.8\%$ at $f=0.30$). This directly
+demonstrates empirically that deterministic topological certification avoids
+the $O(1/\sqrt{N})$ sampling-noise floor of fixed-budget Monte Carlo on tight
+top-$k$ boundaries.
+\item \textbf{Topology-Dependent Gains, Solver-Core Speedups, and Operational
+Regime Map.} Stage~2 refinement delivered its largest resolution lift in
+Preferential Attachment DAGs ($24.3\% \to 72.7\%$ at $f=0.20$, $+48.4\text{ pp}$,
+$19.9\%$ full cert.), consistent with Stage~1 scalar $M_j$ being loose on
+hub-fed paths while targeted $T_j$ tightens sharply. Forward DAGs reached
 $87.2\%$ Stage~2 resolution ($89.6\%$ at $f=0.10$), while Layered DAGs
-reached $76.9\%$ ($85.3\%$ at $f=0.10$, $23.5\%$ full cert.). Across
-all $2,880$ held-out scenarios at $f=0.20$, restricting $T_j$
-construction to $U_k^{(1)}$ achieved an aggregate wall-clock speedup of
-\textbf{$2.00\times$} ($1.997\times$; scenario median $1.79\times$,
-graph-replicate median $2.24\times$, up to $8.26\times$ on Layered
-$f=0.10$) over full-graph $T_j$ evaluation and \textbf{$18.6\times$}
-($18.65\times$; scenario median $43.3\times$, replicate median
-$56.2\times$) over bit-packed $100\text{k}$ Monte Carlo.
+reached $76.9\%$ ($85.3\%$ at $f=0.10$, $23.5\%$ full cert.). Across all
+$2,880$ held-out scenarios at $f=0.20$, restricting $T_j$ construction to
+$U_k^{(1)}$ achieved a solver-core aggregate speedup of \textbf{$2.00\times$}
+($39.02\text{ s}$ vs.\ $77.92\text{ s}$ full-graph $T_j$; scenario median
+$1.79\times$, replicate median $2.24\times$, spanning $1.46\times$--$8.26\times$
+across family/budget strata) and \textbf{$18.6\times$} ($39.02\text{ s}$ vs.\
+$727.55\text{ s}$ bit-packed $100\text{k}$ MC; scenario median $43.3\times$,
+replicate median $56.2\times$). Reconciling with end-to-end single-call timings
+in Table~\ref{tab:v2-scalability} (Section~\ref{sec:v2-scalability}),
+end-to-end Two-Stage Screening surpasses full $T_j$ once $|V| \ge 500$
+($1.23\times$ at $500$, $2.67\times$ at $1,000$; $0.71\times$--$1.08\times$
+sparse and $0.80\times$--$1.00\times$ dense for $|V| \le 250$). Stratifying by
+family $\times$ weight at $f=0.20$ exposes a clear operational regime map:
+Layered DAGs at $w \le 0.25$ achieved $65.9\%$--$88.2\%$ Stage~1 resolution
+($87\%$--$95\%$ Stage~2, $3.8\times$--$9.1\times$ solver-core speedup vs.\
+$T_j$, $\le 1.2\%$ reversal scenarios) and Forward DAGs at $w \le 0.25$
+achieved $65\%$--$66\%$ Stage~1 ($89\%$--$90\%$ Stage~2, $2.3\times$--$2.5\times$,
+$0\%$ reversals), whereas Preferential Attachment at $w \ge 0.50$ dropped to
+$<1\%$ Stage~1 resolution ($0.0\%$--$0.7\%$, solver-core $0.94\times$--$0.96\times$
+vs.\ $T_j$, $53.8\%$--$61.9\%$ reversal scenarios), transparently marking where
+Stage~1 pruning saturates and direct Stage~2/MC refinement is needed.
 \item \textbf{High-Weight Limit.} Under heavy transmission ($w=0.75$),
 Stage~2 resolution fell to $53.75\%$ (versus $90.11\%$ at $w=0.05$ and
-$88.13\%$ at $w=0.20$), leaving nearly half of candidates inside
-$U_k^{(2)}$ for optional targeted Monte Carlo escalation.
+$88.13\%$ at $w=0.20$), leaving $46.25\%$ of candidates inside $U_k^{(2)}$ for
+proposed selective Monte Carlo escalation.
 \end{itemize}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.96\textwidth]{figures/v2/fig_v2_w_self_diagnosis.pdf}
-\caption{Evaluation of the zero-cost scalar bracket width $W_j = R_j - M_j$ as a self-diagnosing reliability indicator across $2,880$ held-out scenarios: strong scenario-level reversal screening ($\rho = 0.6769$) contrasted with modest within-graph nodewise slack correlation ($\rho = 0.2286$).}
+\caption{Evaluation of the no-extra-pass scalar bracket width $W_j = R_j - M_j$ as a self-diagnosing reliability indicator across $2,880$ held-out scenarios: strong scenario-level reversal screening ($\rho = 0.6769$) contrasted with modest within-graph nodewise slack correlation ($\rho = 0.2286$).}
 \label{fig:v2-w-self-diagnosis}
 \end{figure}
 
-Figure~\ref{fig:v2-w-self-diagnosis} presents a nuanced empirical
-verdict on Hypothesis~$H_4$ regarding the zero-cost scalar width
-$W_j = R_j - M_j$. At the \textbf{scenario screening level}, the
-maximum scalar width $W_{\max}$ proved to be a strong, conservative
-alarm for interval-resolved rank reversals: Spearman rank correlation
-between $W_{\max}$ and continuous scenario reversal rate was
-\textbf{$\rho = 0.6769$} ($0.67686$) across all $2,880$ held-out
-scenarios. Thresholding at $W_{\max} \ge 0.10$ achieved \textbf{$100.0\%$
-recall} ($696/696$ reversal-bearing scenarios detected, \textbf{zero}
-false negatives) while safely clearing $27.4\%$ of scenarios
-($788/2,880$ flagged negative, precision $33.3\%$, $F_1 = 0.499$).
+Figure~\ref{fig:v2-w-self-diagnosis} presents a nuanced empirical verdict on
+Hypothesis~$H_4$ regarding the no-extra-pass scalar width $W_j = R_j - M_j$
+and candidate-set maximum $W_{\max} = \max_{j \in C} W_j$. At the
+\textbf{scenario screening level}, $W_{\max}$ proved to be a strong,
+conservative empirical alarm for interval-resolved rank reversals: Spearman
+rank correlation between $W_{\max}$ and continuous scenario reversal rate was
+\textbf{$\rho = 0.6769$} ($0.67686$) across all $2,880$ held-out scenarios.
+Crucially, out-of-sample transfer from the frozen development split
+(\texttt{dev\_controls\_dag\_720}, seeds \texttt{41--45}, $175/720$ reversal
+scenarios, $\min W_{\max} = 0.2227$ among reversals) to the held-out split
+($696/2,880$ reversal scenarios, $\min W_{\max} = 0.1172$) rules out in-sample
+threshold tuning: thresholding at $W_{\max} \ge 0.10$ yielded $100.0\%$ recall
+($0$ false negatives, $196/720 = 27.2\%$ cleared, $33.4\%$ precision) on dev
+and transferred untouched to held-out with \textbf{$100.0\%$ recall}
+($696/696$ reversal-bearing scenarios flagged, \textbf{zero} false negatives,
+$72.6\%$ flagged, precision $33.3\%$, $F_1 = 0.499$) while empirically
+identifying $788/2,880$ ($27.4\%$) evaluated scenarios with zero observed
+interval-resolved reversals ($W_{\max} \ge 0.05$ likewise preserved $100.0\%$
+recall with $363/2,880 = 12.6\%$ cleared, while relaxing to $W_{\max} \ge 0.20$
+achieved $99.9\%$ recall [$1/696$ false negative] with $1,431/2,880 = 49.7\%$
+cleared and $48.0\%$ precision; using Stage~2 tree width,
+$\min(\text{tree\_width\_max}) = 0.0353$ among reversals, with only $1/1,232$
+scenarios below $0.05$ reversing).
 
-By contrast, at the \textbf{within-graph nodewise level} and for
-continuous fixed-budget regret, $W_j$ exhibited only modest rank
-association: graph-replicate mean nodewise Spearman correlation between
-$W_j$ and actual upper slack $R_j - \pi_j$ was \textbf{$\rho = 0.2286$}
-(SD $0.1507$, median $0.2602$, IQR $0.2430$; scenario-level median
-$0.1702$), and scenario-level Spearman correlation with continuous
-$f=0.20$ regret was $\rho = 0.2815$ using $W_{\mathrm{mean}}$
-($\rho = 0.2839$ using boundary-band $W$). The mathematical explanation
-is directly visible in Table~\ref{tab:v2-bracket-tightness}: $W_j =
-(R_j - \pi_j) + (\pi_j - M_j)$ sums both shared-ancestry overestimation
-($R_j - \pi_j$, mean $0.0060$) and legitimate \emph{independent}
-multi-branch convergence ($\pi_j - M_j$, mean $0.1065$). Because
-$\pi_j - M_j$ dominates $W_j$ by an order of magnitude on multi-source
-DAGs, a node fed by several independent parents acquires a large $W_j$
-even when its true upper slack $R_j - \pi_j$ is negligible. Consequently,
-$W_j$ functions reliably as a \emph{necessary high-recall regime alarm}
-(small $W_{\max}$ certifies low reversal risk), whereas ranking exact
-nodewise slack or certifying individual top-$k$ boundaries requires
-Stage~2 $T_j$ refinement.
+By contrast, at the \textbf{within-graph nodewise level} and for continuous
+fixed-budget regret, $W_j$ exhibited only modest rank association:
+graph-replicate mean nodewise Spearman correlation between $W_j$ and estimated
+upper slack $R_j - \widehat{\pi}_j$ was \textbf{$\rho = 0.2286$} (SD $0.1507$,
+median $0.2602$, IQR $0.2430$; scenario-level median $0.1702$), and
+scenario-level Spearman correlation with continuous $f=0.20$ regret was
+$\rho = 0.2815$ using $W_{\mathrm{mean}}$ ($\rho = 0.2839$ using boundary-band
+$W$). The mathematical explanation is directly visible in
+Table~\ref{tab:v2-bracket-tightness}: $W_j = (R_j - \pi_j) + (\pi_j - M_j)$
+sums both shared-ancestry overestimation ($R_j - \widehat{\pi}_j$, mean
+$0.0060$) and legitimate \emph{independent} multi-branch convergence
+($\widehat{\pi}_j - M_j$, mean $0.1065$, or $94.7\%$ of $W_j$). Because
+$\pi_j - M_j$ dominates $W_j$ by an order of magnitude on multi-source DAGs, a
+node fed by several independent parents acquires a large $W_j$ even when its
+true upper slack $R_j - \pi_j$ is negligible. Consequently, $W_{\max}$
+functions as a \emph{heuristic, high-recall empirical triage trigger}
+(identifying $788$ evaluated scenarios with zero observed reversals at
+$W_{\max} < 0.10$ without implying a universal guarantee outside Theorem~3.3's
+margin condition $W_{\max} < \Delta_k^{(R)}$), whereas formal mathematical
+certification is reserved strictly for bracket-based $I_k^{(s)}/O_k^{(s)}$
+decisions and Stage~2 $T_j$ refinement.
 
 \subsection{Weight-Heterogeneity Sensitivity and Million-Trial Precision Audits}
 \label{sec:v2-hetero-audits}
@@ -411,8 +501,10 @@ matched conditions. Weight heterogeneity breaks near-ties among
 candidate paths, confirming that the primary uniform-weight grid acts as
 a conservative stress test rather than an artificially favorable regime.
 
-Table~\ref{tab:v2-hetero-audits} (Part~B) confirms that $N=100{,}000$
-Monte Carlo sampling noise did not distort any held-out conclusion.
+Table~\ref{tab:v2-hetero-audits} (Part~B) confirms that within the $48$
+audited low-weight scenarios ($w \in \{0.05, 0.10\}$, seed~\texttt{1001}),
+$N=100{,}000$ Monte Carlo sampling noise did not alter any qualitative ranking
+or certification conclusion.
 Increasing trials tenfold to $N=1{,}000{,}000$ contracted the union-bound
 Hoeffding half-width by $\sqrt{10}\times$ from mean $h_{100k}=0.0063$
 ($0.0058$--$0.0068$) to $h_{1M}=0.0020$ ($0.0018$--$0.0021$). Across
@@ -447,7 +539,7 @@ Monte Carlo reference series on held-out Forward DAGs
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.96\textwidth]{figures/v2/fig_v2_scalability_sparse_dense.pdf}
-\caption{Empirical runtime scaling (median ms with log-log power-law fits against $|V|+|E|$) and isolated peak Python heap memory across sparse DAGs ($|V|=20\dots 1000$), dense DAGs ($25\%$ density), and paired $N=100{,}000$ bit-packed Monte Carlo references.}
+\caption{Empirical runtime scaling (median ms with log-log power-law fits against $|V|+|E|$) and isolated propagation-kernel peak Python heap memory across sparse DAGs ($|V|=20\dots 1000$), dense DAGs ($25\%$ density), and paired $N=100{,}000$ bit-packed Monte Carlo references.}
 \label{fig:v2-scalability}
 \end{figure}
 
@@ -455,16 +547,17 @@ Table~\ref{tab:v2-scalability} and Figure~\ref{fig:v2-scalability}
 confirm near-linear complexity for the CSR propagation core alongside
 clear cost boundaries for heavier comparators:
 \begin{itemize}[leftmargin=*]
-\item \textbf{Near-Linear CSR Propagation and Low Heap Footprint.} On
+\item \textbf{Near-Linear CSR Propagation and Low Kernel Heap Footprint.} On
 sparse DAGs ($|V| = 20 \dots 1000$), single-pass CSR GBBRPM runtime
 scaled from $0.058\text{ ms}$ (IQR $0.014\text{ ms}$) to
 $3.27\text{ ms}$ (IQR $0.61\text{ ms}$) with empirical log-log power-law
 exponent $b = 1.045$ ($R^2 = 0.9982$) against $|V|+|E|$ and peak Python
-heap memory of only $8.3\text{ KB}$ at $|V|=1000$ ($0.5\text{ KB}$ at
+heap allocated inside the CSR propagation kernel (excluding pre-built CSR
+input arrays) of only $8.3\text{ KB}$ at $|V|=1000$ ($0.5\text{ KB}$ at
 $|V|=20$). On dense DAGs up to $|V|=250, |E|=7,781$, CSR propagation
 remained near-linear at $b = 1.022$ ($R^2 = 0.9974$, median
-$2.52\text{ ms}$, peak heap $2.4\text{ KB}$). Complete ranking added
-only $0.752\text{ ms}$ ($37.7\text{ KB}$) at $|V|=1000$.
+$2.52\text{ ms}$, kernel heap $2.4\text{ KB}$). Complete node ranking added
+only $0.752\text{ ms}$ and $37.7\text{ KB}$ peak heap at $|V|=1000$.
 \item \textbf{Wrapper Overhead vs.\ Algorithmic Complexity.} The
 traceable pandas DataFrame API (\texttt{gbbrpm\_core\_df}), which
 constructs full edge-contribution tables and schema metadata for the
@@ -474,12 +567,17 @@ validation/preparation taking $7.06$--$27.69\text{ ms}$). Separating
 one-time validation from CSR propagation is therefore essential for
 batch sweeps and screening.
 \item \textbf{Super-Linear Growth of Full $T_j$ and Dense Ancestry vs.\
-Two-Stage Screening.} Computing full-graph target-specific trees $T_j$
-for every node scaled super-linearly on sparse DAGs at $b = 1.853$
-($R^2 = 0.9992$), reaching $1,225.0\text{ ms}$ at $|V|=1000$
-($375\times$ slower than CSR $R_j$). Two-Stage Certified Screening at
-$f=0.20$ cut $|V|=1000$ runtime by $2.67\times$ to $458.1\text{ ms}$
-($229.0\text{ KB}$). On dense DAGs ($|V|=250, |E|=7,781$), the
+End-to-End Two-Stage Screening.} Computing full-graph target-specific trees
+$T_j$ for every node scaled super-linearly on sparse DAGs at $b = 1.853$
+($R^2 = 0.9992$), reaching $1,225.0\text{ ms}$ at $|V|=1000$ ($375\times$
+slower than CSR $R_j$). Under end-to-end single-call timing (including
+candidate extraction, width summary, and initial Stage~1 sorting), Two-Stage
+Certified Screening at $f=0.20$ matched or slightly trailed full $T_j$ on
+small graphs ($|V| \le 250$: $0.71\times$--$1.08\times$ sparse,
+$0.80\times$--$1.00\times$ dense) before surpassing full $T_j$ at
+$|V| \ge 500$ ($1.23\times$ at $|V|=500$ [$279.1\text{ ms}$ vs.\
+$343.4\text{ ms}$] and $2.67\times$ at $|V|=1000$ [$458.1\text{ ms}$,
+$229.0\text{ KB}$]). On dense DAGs ($|V|=250, |E|=7,781$), the
 connected-component ancestry diagnostic escalated sharply to
 $63.91\text{ ms}$ ($b = 1.390$, $523.8\text{ KB}$), whereas CSR $R_j$
 stayed at $2.52\text{ ms}$ and \citet{abbe2020} at $5.62\text{ ms}$.
@@ -513,7 +611,7 @@ certifications occurred across all $115$ real-domain scenario runs
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.96\textwidth]{figures/v2/fig_v2_domain_synthesis.pdf}
-\caption{Strictly non-pooled cross-domain mechanism synthesis across the three Gate~A eligible topologies: (a)~DPWH Cagayan de Oro Bitan-ag--Kolambog drainage reach reconvergence at \texttt{J\_AGORA\_CONF} (Gate~B FAIL), (b)~\texttt{npm:express@4.18.2} transmission sweep and isolated \texttt{qs}/\texttt{send} reconvergence (Gate~B N/A), and (c)~\texttt{Caltech SoCal 28-Bus} Component~2 exact arborescence verification (Gate~B FAIL).}
+\caption{Strictly non-pooled cross-domain mechanism synthesis across the three Gate~A eligible topologies: (a)~DPWH Cagayan de Oro Bitan-ag--Kolambog drainage reach reconvergence at \texttt{J\_AGORA\_CONF} (Gate~B FAIL), (b)~\texttt{npm:express@4.18.2} transmission sweep and isolated \texttt{qs}/\texttt{send} reconvergence (Gate~B FAIL/N/A), and (c)~\texttt{Caltech SoCal 28-Bus} Component~2 exact radial out-tree verification (Gate~B FAIL).}
 \label{fig:v2-domain-synthesis}
 \end{figure}
 
@@ -529,47 +627,48 @@ verified Bitan-ag--Kolambog DAG
 (\texttt{drainage\_\allowbreak dpwh\_\allowbreak cdo\_\allowbreak bitanag\_\allowbreak kolambog\_\allowbreak v1})
 comprises $11$ junctions and $11$ directed drainage conduits with
 heterogeneous engineering load-to-capacity susceptibilities
-$S_{ij} \in [0.4639, 0.8471]$ (mean $0.6417$, Manning conveyance checks
-within $1\%$) and a real physical reconvergence diamond where the Agora
-diversion split (\texttt{J\_AGORA\_SPLIT}) bifurcates into the two-hop
-main Bitan-ag trunk (via \texttt{J\_TRIB1\_CONF}) and the one-hop Agora
-diversion channel before reconverging at \texttt{J\_AGORA\_CONF}
-(PCSWMM junction \texttt{J5}).
+$S_{ij} \in [0.4639, 0.8471]$ (mean $0.6417$, Manning conveyance consistency
+checks within $1\%$ under documented reach design-depth conventions) and a
+design-network reconvergence diamond where the Agora diversion split
+(\texttt{J\_AGORA\_SPLIT}) bifurcates into the two-hop main Bitan-ag trunk
+(via \texttt{J\_TRIB1\_CONF}) and the one-hop Agora diversion channel before
+reconverging at \texttt{J\_AGORA\_CONF} (PCSWMM junction \texttt{J5}).
 
 Across $67$ Tier-2 controlled blockage scenarios ($63$ solved by exact
 enumeration and $4$ all-node stress runs by $100\text{k}$ MC fallback;
 zero violations and zero DataFrame-vs.-CSR parity error), GBBRPM
-captured real heterogeneous $L/C$ propagation and quantified exact
+captured heterogeneous $L/C$ propagation and quantified exact
 shared-ancestry inflation at \texttt{J\_AGORA\_CONF}. Positive upper
 slack ($R_j > \pi_j$) occurred in $49/63$ exact scenarios, peaking at
 $R - \pi = 0.05108$ ($0.051080$, with $R = 0.4931$, exact $\pi = 0.4420$,
 $T = M = 0.4236$, $W = 0.0695$) under single-source injection at
-\texttt{J\_AGORA\_SPLIT} ($B = 0.50, \tau = 1.00$), and collapsing
-identically to $R - \pi = 0.0$ when the split disturbance became
-deterministic ($B = 1.00$, $R = \pi = 0.8840$). Under headwater
-injection (\texttt{J\_BIT\_HEAD}, $\tau=1.00$), upper slack rose
-smoothly from $0.0187$ ($B=0.25$) to $0.0493$ ($B=1.00$, because
-upstream attenuation makes the split arrival uncertain even at $B=1.00$),
-while the ancestry diagnostic differed from $R$ by up to $0.2105$ in
-all-headwaters scenarios. Two-Stage Certified Screening at $f=0.20$
-resolved $94.3\%$ of candidates in Stage~1 and $98.8\%$ ($0.9881$) in
-Stage~2.
+\texttt{J\_AGORA\_SPLIT} ($B = 0.50, \tau = 1.00$), matching Theorem~3.1's
+diamond identity (Equation~(3-14e): $\pi_u(1-\pi_u)u_1 u_2 = 0.25 \cdot
+0.8471 \cdot 0.2412 = 0.05108$) identically, and collapsing to
+$R - \pi = 0.0$ when the split disturbance became deterministic
+($B = 1.00$, $R = \pi = 0.8840$). Under headwater injection
+(\texttt{J\_BIT\_HEAD}, $\tau=1.00$), upper slack rose smoothly from
+$0.0187$ ($B=0.25$) to $0.0493$ ($B=1.00$, because upstream attenuation makes
+the split arrival uncertain even at $B=1.00$, matching Theorem~3.1), while
+the ancestry diagnostic differed from $R$ by up to $0.2105$ in all-headwaters
+scenarios. Two-Stage Certified Screening at $f=0.20$ resolved $94.3\%$ of
+candidates in Stage~1 and $98.8\%$ ($0.9881$) in Stage~2.
 
 \textbf{Evidence Boundary (Gate~B FAIL).} Consistent with
 Table~\ref{tab:domain-contingency}, these $67$ runs verify only
 structural DAG instantiation, heterogeneous $L/C$ propagation, and
-real-topology reconvergence mechanics. Because the June~10, 2025 CDO
-2nd~DEO flood-hotspot inspection records (\texttt{B01--B16}) reflect
-existing-channel conditions rather than the 2016 Master Plan diversion
-geometry and lack non-flooded controls and pre-event blockage
-measurements, \textbf{no confirmatory field-flooding validation claim
-is made}. Furthermore, historical exploratory SWMM comparisons
+design-network reconvergence mechanics. Because the June~10, 2025 CDO
+2nd~DEO flood-hotspot inspection records (\texttt{B01--B16};
+\citealp{dpwh2025flood}) reflect existing-channel conditions rather than the
+2016 Master Plan diversion geometry and lack non-flooded controls and
+pre-event blockage measurements, \textbf{no confirmatory field-flooding
+validation claim is made}. Furthermore, historical exploratory SWMM comparisons
 (\hyperref[app:preliminary]{Appendix D}) demonstrated that backwater,
 surcharge, and upstream ponding fall outside a strictly downstream
 static DAG model. No raw DPWH conduit tables or personally identifiable
 information were exported to the repository or manuscript.
 
-\subsubsection{Software Dependency: \texttt{npm:express@4.18.2} (Gate~A PASS / Gate~B N/A)}
+\subsubsection{Software Dependency: \texttt{npm:express@4.18.2} (Gate~A PASS / Gate~B FAIL [N/A: Inputs Only])}
 
 The verified public software dependency DAG
 (\texttt{software\_\allowbreak npm\_\allowbreak express\_\allowbreak 4.18.2}; $71$ exact package-version
@@ -587,13 +686,13 @@ $\tau = 0.50$ ($R = 0.9118$).
 
 Isolating individual reconvergent dependency diamonds revealed
 substantial latent overlap masked by multi-root saturation in the
-combined graph: \texttt{npm:qs@6.11.0} reaches \texttt{express@4.18.2}
-both directly and via \texttt{body-parser@1.20.1}, producing an
-isolated exact upper slack of $R - \pi = 0.2500$ ($R = 0.7500$ vs.\
-$\pi = 0.5000$) at $\tau = 1.00$, while \texttt{npm:send@0.18.0}
-reaches the root directly and via \texttt{serve-static@1.15.0},
-producing an isolated exact upper slack of $R - \pi = 0.1875$
-($R = 0.4375$ vs.\ $\pi = 0.2500$).
+combined graph, matching Theorem~3.1 (Equation~(3-14e)) exactly:
+\texttt{npm:qs@6.11.0} reaches \texttt{express@4.18.2} both directly and via
+\texttt{body-parser@1.20.1}, producing an isolated exact upper slack of
+$R - \pi = 0.5(0.5)(1)(1) = 0.2500$ ($R = 0.7500$ vs.\ $\pi = 0.5000$) at
+$\tau = 1.00$, while \texttt{npm:send@0.18.0} reaches the root directly and
+via \texttt{serve-static@1.15.0}, producing an isolated exact upper slack of
+$R - \pi = 0.25(0.75)(1)(1) = 0.1875$ ($R = 0.4375$ vs.\ $\pi = 0.2500$).
 
 An important structural transparency note emerged from the $12$-scenario
 held-out stochastic benchmark (\texttt{heldout\_express\_12}, uniform
@@ -611,10 +710,10 @@ $W(\texttt{express})$ spanned $0.0710$ ($w=0.05$) to $0.4821$
 ($w=0.75$) with mean tree width $0.00707$ and maximum upper slack
 $0.00630$ ($0.0063$).
 
-\textbf{Evidence Boundary (Gate~B N/A).} OSV advisory severities define
-the local disturbance inputs $B_i$, not independent exploitation or
-incident outcome labels. The software case establishes structural
-instantiation and quantifies reconvergence sensitivity; it makes
+\textbf{Evidence Boundary (Gate~B FAIL [N/A: Inputs Only]).} OSV advisory
+severities define the local disturbance inputs $B_i$, not independent
+exploitation or incident outcome labels. The software case establishes
+structural instantiation and quantifies reconvergence sensitivity; it makes
 \textbf{no claim of software exploit prediction}.
 
 \subsubsection{Electrical Distribution: Caltech SoCal 28-Bus Component~2 (Gate~A PASS / Gate~B FAIL)}
@@ -623,10 +722,10 @@ The verified Component~2 radial feeder from the Caltech SoCal 28-Bus
 dataset \citep{xie2025} (\texttt{electrical\_\allowbreak caltech\_\allowbreak socal28\_\allowbreak component2}:
 $12$ nodes, $11$ directed edges, $24$ phasor snapshots, baseline
 measured load-to-capacity susceptibilities $S_{ij} \in [0.0139, 0.3949]$,
-mean $0.1909$) is a strict directed arborescence ($\max$ in-degree $= 1$,
-zero reconvergent nodes). Across all $43$ exact scenarios spanning
-single-node disturbances, root severities, load scales, transmission
-levels, and multi-source pairs, the evaluation confirmed theoretical
+mean $0.1909$) is a strict directed radial out-tree (out-arborescence; $\max$
+in-degree $= 1$, zero reconvergent nodes). Across all $43$ exact scenarios
+spanning single-node disturbances, root severities, load scales, transmission
+levels, and multi-source pairs, the evaluation confirmed Theorem~3.1(iii)'s
 tree equivalence to machine precision: $\max |R_j - \pi_j| =
 2.22 \times 10^{-16} < 10^{-12}$, $\max |T_j - R_j| = 0.0$,
 $\max |R_j - \text{Ancestry}_j| = 0.0$, and zero bracket or
@@ -637,7 +736,7 @@ candidates identically in Stage~1 and Stage~2.
 \textbf{Evidence Boundary (Gate~B FAIL).} Because the authorized
 telemetry covers a normal-operation window following the November~13,
 2024 switching event without aligned fault or outage labels, this case
-verifies radial arborescence instantiation and exact tree equivalence
+verifies radial out-tree instantiation and exact tree equivalence
 only; \textbf{no operational fault-prediction or switching-response
 claim is made}, and raw phasor measurements remain strictly outside
 version control.
@@ -666,19 +765,19 @@ Matched controls ($n=560$): exact equivalence on independent origins ($\max|R-\p
 \addlinespace
 \textbf{$H_2$: Fixed-Budget Selection vs.\ Comparators} &
 \textbf{Supported} (with high-overlap reversal caveat) &
-At $f=0.20$ ($n=240$ replicates), $R_j$ achieved lowest regret ($0.00742$), highest capture ($50.59\%$), and highest Spearman $\rho$ ($0.9833$), strictly beating $T_j$ ($0.1483$, $97.5\%$ wins), $H_j$ ($0.2889$, $100.0\%$ wins; avoids $H_j$'s $16.29\%$ $\ge 0.95$ saturation), Abbe ($0.2968$, $98.3\%$), ancestry ($0.5590$, $99.6\%$), local-upstream ($0.9185$, $98.8\%$), and $M_j$ ($0.9332$, $99.6\%$). Honest caveat: interval-resolved reversals occurred in $696/2,880$ scenarios (pooled rate $0.198\%$), concentrated at $w \in \{0.50, 0.75\}$ and $B=0.50$, with $13.30\%$ unresolved pairs at $100\text{k}$ MC. \\
+At $f=0.20$ ($n=240$ replicates), $R_j$ achieved lowest estimated regret ($0.00742$, median $0.00497$; hardest $w\ge 0.50$ mean $0.01942$), highest capture ($50.59\%$), and highest Spearman $\rho$ ($0.9833$), strictly beating $T_j$ ($0.1483$, $97.5\%$ wins; $0.4150$ at $w\ge 0.50$), $H_j$ ($0.2889$, $100.0\%$ wins; avoids $H_j$'s $16.29\%$ $\ge 0.95$ saturation), Abbe ($0.2968$, $98.3\%$), ancestry ($0.5590$, $99.6\%$), local-upstream ($0.9185$, $98.8\%$), and $M_j$ ($0.9332$, $99.6\%$). Honest caveat: interval-resolved reversals occurred in $696/2,880$ scenarios (pooled rate $0.198\%$), concentrated at $w \in \{0.50, 0.75\}$ and $B=0.50$ ($466/1,440$ [$32.4\%$] vs.\ $230/1,440$ [$16.0\%$] at $B=1.00$), with $13.30\%$ of all valid pairs ($7.74\%$ of strict-$R$ pairs) unresolved at $100\text{k}$ MC. \\
 \addlinespace
 \textbf{$H_3$: Two-Stage Certified Screening} &
 \textbf{Supported} &
-Zero false certifications across $8,640$ held-out evaluations. At $f=0.20$, deterministic resolution jumped from $\mathrm{Res}_{S1}=47.5\%$ to $\mathrm{Res}_{S2}=78.9\%$ ($+31.5\text{ pp}$ contraction) and full certification from $2.43\%$ to $16.25\%$, delivering $2.00\times$ aggregate speedup over full $T_j$ (replicate median $2.24\times$) and $18.6\times$ over $100\text{k}$ MC (scenario median $43.3\times$). Resolution drops to $53.75\%$ at $w=0.75$, delineating where MC escalation remains necessary. \\
+Zero false certifications across $8,640$ held-out evaluations; exact-lossless vs.\ full $T_j$ (Theorem~3.2). At $f=0.20$, deterministic resolution jumped from $\mathrm{Res}_{S1}=47.5\%$ to $\mathrm{Res}_{S2}=78.9\%$ ($+31.5\text{ pp}$ contraction) and full certification from $2.43\%$ to $16.25\%$ ($468/2,880$, of which $71/468 = 15.2\%$ still flipped under $100\text{k}$ MC noise), delivering $2.00\times$ aggregate solver-core speedup over full $T_j$ ($39.02\text{ s}$ vs.\ $77.92\text{ s}$; replicate median $2.24\times$) and $18.6\times$ over $100\text{k}$ MC ($727.55\text{ s}$; scenario median $43.3\times$). End-to-end single-call speedup vs.\ full $T_j$ emerges at $|V|\ge 500$ ($1.23\times$--$2.67\times$). Resolution drops to $53.75\%$ at $w=0.75$, delineating where MC escalation remains necessary. \\
 \addlinespace
 \textbf{$H_4$: $W_j$ Width Self-Diagnosis} &
 \textbf{Partially Supported} &
-Strong as a scenario-level reversal alarm: Spearman($W_{\max}$, reversal rate) $= 0.6769$ with $100.0\%$ recall ($0$ false negatives) at $W_{\max}\ge 0.10$ ($72.6\%$ flagged). Weak for within-graph nodewise slack ranking ($\rho = 0.2286$) and continuous regret ($\rho = 0.2815$), because $W_j$ mixes small upper slack ($0.0060$) with $18\times$ larger legitimate multi-branch convergence ($\pi-M=0.1065$). \\
+Strong as an empirical scenario-level reversal alarm: Spearman($W_{\max}$, reversal rate) $= 0.6769$ with $100.0\%$ recall ($0$ false negatives) at $W_{\max}\ge 0.10$ ($72.6\%$ flagged, $33.3\%$ precision; $W_{\max}<0.10$ clears $788/2,880$ [$27.4\%$] evaluated scenarios with $0$ observed reversals, transferring cleanly from dev $196/720$ [$27.2\%$]). Weak for within-graph nodewise slack ranking ($\rho = 0.2286$) and continuous regret ($\rho = 0.2815$), because $W_j$ mixes small upper slack ($0.0060$) with $18\times$ larger legitimate multi-branch convergence ($\widehat{\pi}-M=0.1065$, $94.7\%$ of $W_j$). \\
 \addlinespace
 \textbf{$H_5$: Near-Linear Scaling \& Cost} &
 \textbf{Supported} &
-CSR propagation scaled near-linearly against $|V|+|E|$ on sparse DAGs ($|V|=20\dots 1000$: $0.058\to 3.27\text{ ms}$, $b=1.045$, $R^2=0.9982$, $8.3\text{ KB}$) and dense DAGs ($|V|\le 250, |E|\le 7,781$: $b=1.022$, $R^2=0.9974$, $2.4\text{ KB}$), versus full $T_j$ ($b=1.853$, $1,225\text{ ms}$). Paired $100\text{k}$ MC speedups reached $879\times$--$1,103\times$ (CSR) and $17.1\times$--$28.0\times$ (Two-Stage Screening). \\
+CSR propagation scaled near-linearly against $|V|+|E|$ on sparse DAGs ($|V|=20\dots 1000$: $0.058\to 3.27\text{ ms}$, $b=1.045$, $R^2=0.9982$, $8.3\text{ KB}$ propagation-kernel heap excluding pre-built CSR arrays; complete $1,000\text{N}$ ranking adds $0.752\text{ ms}$ / $37.7\text{ KB}$) and dense DAGs ($|V|\le 250, |E|\le 7,781$: $b=1.022$, $R^2=0.9974$, $2.4\text{ KB}$), versus full $T_j$ ($b=1.853$, $1,225\text{ ms}$). Paired $100\text{k}$ MC speedups reached $879\times$--$1,103\times$ (CSR) and $17.1\times$--$28.0\times$ (Two-Stage Screening). \\
 \bottomrule
 \end{tabularx}
 \end{table}

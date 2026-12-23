@@ -17,11 +17,11 @@ Held-out uniform DAGs & Eval (1001--1020) & 2,880 & 100k MC ($240$ graphs) & 0 &
 Held-out heterogeneous DAGs & Eval (1001--1005) & 120 & 100k MC ($60$ graphs) & 0 & 0 & 0 \\
 Express 4.18.2 stochastic & Real topology & 12 & 100k MC (71N/128E) & 0 & 0 & 0 \\
 \midrule
-\textbf{Primary inventory total} & \textbf{Dev + Eval} & \textbf{4,316} & \textbf{88.86B edge-trials} & \textbf{0} & \textbf{0} & 2 \\
-Precision audits (1M MC) & Eval (1001) & 48 & 1M MC (indep. seed) & 0 & 0 & 0 \\
+\textbf{Primary inventory total} & \textbf{Dev + Eval} & \textbf{4,316} & \textbf{78.78B primary MC} & \textbf{0} & \textbf{0} & 2 \\
+Precision audits (1M MC) & Eval (1001) & 48 & 10.08B audit MC (indep.) & 0 & 0 & 0 \\
 Real-domain instantiations & 3 domains & 115 & Exact / 100k MC & 0 & 0 & 0 \\
 \bottomrule
 \end{tabular}
 }
-\par\vspace{3pt}\parbox{0.98\linewidth}{\raggedright\scriptsize Bracket violations check $M_j \le T_j \le R_j \le H_j$ across all nodes (tolerance $10^{-12}$). False certifications cover Stage 1 and Stage 2 across $f \in \{0.10, 0.20, 0.30\}$ against both analytic $[T_j,R_j]$ and nonempty intersected intervals. Empty Hoeffding intersections are recorded transparently without silent repair (1 non-candidate source node in dev; 1 non-candidate source node in held-out; 0 candidate nodes).}
+\par\vspace{3pt}\parbox{0.98\linewidth}{\raggedright\scriptsize Combined stochastic workload: $78.78\text{B}$ primary MC edge-trials (560 branch controls use exact closed form with 0 MC trials) plus $10.08\text{B}$ precision-audit edge-trials ($88.86\text{B}$ combined). Deterministic bracket checks verify $M_j \le T_j \le R_j \le H_j$ across all nodes (tolerance $10^{-12}$); MC interval checks test $\pi_j$ containment. False certifications equal 0 across $f \in \{0.10, 0.20, 0.30\}$ against exact $\pi_j$ on enumerable fixtures, analytic $[T_j,R_j]$ on 100\% of runs, and intersected Hoeffding intervals on all scenarios with zero empty intersections. Empty Hoeffding intersections (2 non-candidate source nodes where $\pi_j = B_j$ exactly: 1 dev, 1 held-out; 0 candidates) are logged transparently without repair, well below the nominal $\alpha = 0.05$ family-wise ceiling across 3,756 stochastic runs.}
 \end{table}

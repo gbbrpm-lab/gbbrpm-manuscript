@@ -2,34 +2,35 @@
 
 \subsection{Research Design and Study Phases}\label{research-design}
 
-The study will follow a quantitative model-design and computational-evaluation
-approach. It will formulate GBBRPM, implement the formulation in a deterministic
-evaluation engine, prepare documented inputs, and assess the resulting behavior
-and resource requirements. Its scientific emphasis will be the receiving-state
+The study followed a quantitative model-design and computational-evaluation
+approach. It formulated GBBRPM, implemented the formulation in a deterministic
+evaluation engine, prepared documented inputs, and assessed the resulting behavior
+and resource requirements. Its scientific emphasis was the receiving-state
 accuracy--cost tradeoff under a separately defined stochastic reference,
 with controlled shared-origin dependence and task-matched comparisons.
-Three separate domain cases will examine coherent instantiation of the same equations. An interactive prototype will expose the
-engine's inputs, calculations, and comparative outputs. Figure~\ref{fig:unified_architecture}
+Three separate domain cases examined coherent instantiation of the same equations,
+and an interactive prototype exposes the engine's inputs, calculations, and
+comparative outputs. Figure~\ref{fig:unified_architecture}
 in Chapter~1 summarizes the unified end-to-end architecture connecting these
 domain adapters, fail-closed validation and topological DAG evaluation,
 matched comparators, stochastic-reference and Two-Stage Deterministic Certified
 Top-$k$ Screening harness, and traceable research artifacts.
 
-The research will proceed through design, implementation, data preparation,
-evaluation, and interpretation. Literature synthesis will inform the design
-requirements rather than stand as a separate empirical-validation objective.
-The model specification and evaluation protocol will be versioned before the
-planned evaluation is executed. Implementation checks may reveal defects that
-require correction; any resulting specification or protocol change will be
-recorded and affected tests will be repeated.
+The research proceeded through design, implementation, data preparation,
+evaluation, and interpretation. Literature synthesis informed the design
+requirements rather than standing as a separate empirical-validation objective.
+The model specification and evaluation protocol were versioned and frozen
+(\texttt{v2.0.0-protocol-freeze}) before held-out evaluation was executed.
+Any defect detected during pre-freeze implementation checks was corrected,
+recorded, and re-verified before held-out runs began.
 
 \begin{table}[H]
 \centering
-\caption{Planned objective--method--evidence alignment.}\label{tab:objective-method-map}
+\caption{Objective--method--evidence alignment.}\label{tab:objective-method-map}
 \small
 \begin{tabularx}{\textwidth}{@{}lLL@{}}
 \toprule
-Objective & Planned method & Expected evidence or output\\
+Objective & Executed method & Produced evidence or output\\
 \midrule
 1: Formulate & Requirements, equations, assumptions, analytical arguments &
 Specified GBBRPM architecture and properties\\
@@ -47,15 +48,16 @@ Case-specific feasibility and applicability boundaries\\
 \end{tabularx}
 \end{table}
 
-Preliminary implementation and exploratory experiments have already been
-conducted. Their selected outputs are documented in Appendix~\ref{app:preliminary}.
-They will inform feasibility and limitations; they will not be described as
-unseen confirmatory evidence. The planned study will finalize and freeze its
-revised specification and protocol before the next evaluation stage.
+Preliminary implementation and exploratory experiments conducted prior to
+protocol freezing are preserved separately in Appendix~\ref{app:preliminary}.
+They document early feasibility and hydraulic limitations and are never
+described as unseen confirmatory evidence. The study finalized and froze its
+revised specification and protocol under \texttt{v2.0.0-protocol-freeze}
+prior to executing the held-out evaluation stage reported in Chapter~4.
 
 \subsection{Design Requirements and Model Boundary}\label{design-requirements}
 
-The formulation will address six requirements: a bounded non-probabilistic
+The formulation addresses six requirements: a bounded non-probabilistic
 node state; simultaneous representation of local and inherited disturbance;
 direction-constrained influence; relation-specific modification; deterministic
 DAG evaluation; and traceable inputs and outputs. Existing propagation
@@ -63,19 +65,19 @@ literature motivates separating the meaning of the propagated state from
 the mechanisms used to update it
 \citep{kempe2003,buldyrev2010,sheyner2002,munoz2017,petrone2018}.
 
-The study will distinguish GBBRPM, the named mathematical model, from the
+The study distinguishes GBBRPM, the named mathematical model, from the
 \textbf{GBBRPM evaluation engine}, its software implementation. The core
-will specify how supplied bounded inputs are combined. The primary output
-will rank accumulated receiving state. Inspection selection will be evaluated
-only against a stated outcome, and intervention value will require a separate
-before-and-after task. The stochastic reference will be an evaluation model
-with its own primitive assumptions, not a replacement domain adapter. Domain adapters will
-supply their meanings and calculations; an adapter will not be permitted
+specifies how supplied bounded inputs are combined, and its primary output
+ranks accumulated receiving state. Inspection selection is evaluated
+only against a stated outcome, and intervention value requires a separate
+before-and-after task. The stochastic reference serves as an evaluation model
+with its own primitive assumptions, not a replacement domain adapter. Domain
+adapters supply their meanings and calculations, and no adapter is permitted
 to silently replace the core update rule.
 
 \paragraph{Justification for the DAG Scope.}
-A domain case will be eligible only if it can provide defensible node and
-edge meanings and a valid directed acyclic graph (DAG). Restricting GBBRPM v1
+A domain case is eligible only if it provides defensible node and edge meanings
+and a valid directed acyclic graph (DAG). Restricting GBBRPM v1
 to finite DAGs rests on three structural and theoretical requirements:
 \begin{enumerate}[label=(\roman*),leftmargin=*]
 \item \textit{Finite deterministic termination without cyclic double-counting:}
@@ -97,7 +99,7 @@ state depends on its outgoing edge or downstream receiver.
 
 \paragraph{Cycle-Handling and Non-Applicability Policy.}
 A directed graph is not necessarily acyclic, and cyclic or bidirectional
-physical systems will not be declared compatible merely because an importer
+physical systems are not declared compatible merely because an importer
 produces directed records. Crucially, \emph{converging flows are not cycles}:
 a junction receiving multiple upstream branches (in-degree $\ge 2$, such as
 the Bitan-ag/Agora confluence \texttt{J\_\allowbreak AGORA\_\allowbreak CONF},
@@ -106,7 +108,7 @@ acyclicity and is handled natively by GBBRPM. By contrast, true directed
 cycles---such as looped pipe rings, bidirectional pressure-driven hydraulic
 backwater or surcharged flow reversals, and mutually recursive software
 packages---violate Equation~(3-1) and trigger an explicit \emph{fail-closed
-validation rejection}. The engine will never perform silent edge deletion,
+validation rejection}. The engine never performs silent edge deletion,
 heuristic cycle breaking, or unannounced graph condensation. Applying GBBRPM
 v1 to a broader network that contains physical loops requires an external,
 pre-documented acyclic sub-catchment or radial-feeder extraction in which
@@ -152,7 +154,7 @@ GBBRPM core ($\mathbf{R}$, Eq.~3-4) & $O(|V|+|E|)$; full sort $+O(|V|\log|V|)$ &
 Recursive max ($M_j$, Eq.~3-12) & $O(|V|+|E|)$ & $O(|V|+|E|)$ & Global scalar lower bound; strongest-path baseline\\
 Clipped sum ($H_j$, Eq.~3-12) & $O(|V|+|E|)$ & $O(|V|+|E|)$ & Global scalar outer upper bound comparator\\
 Target-specific tree ($T_j$, Sec.~\ref{reference-comparators}) & $O(|V|(|V|+|E|))$ all nodes ($O(|V|+|E|)$ per target) & $O(|V|+|E|)$ & Tighter MIA-style in-arborescence lower bound\\
-Two-Stage Certified Top-$k$ Screening (Sec.~\ref{certified-screening}) & Stage~1: $O(|V|+|E|)$; Stage~2: $O(|U_k^{(1)}|(|V|+|E|))$ & $O(|V|+|E|)$ & Zero-MC deterministic IN/OUT certification over $C$\\
+Two-Stage Certified Top-$k$ Screening (Sec.~\ref{certified-screening}) & Stage~1: $O(|V|+|E|+|C|\log|C|)$; Stage~2: $O(|U_k^{(1)}|(|V|+|E|)+|C|\log|C|)$ & $O(|V|+|E|)$ & Zero-MC deterministic IN/OUT certification over $C$\\
 Abbe (2020) lower bound (Sec.~\ref{reference-comparators}) & $O(|V|+|E|)$ & $O(|V|+|E|)$ & Published fixed-seed DAG cascade lower comparator\\
 Ancestry-aware diagnostic (Sec.~\ref{ancestry-diagnostic}) & $O(|V|+|E|+K\sum_j d_j^2)$ & $O(K|V|+|E|)$ & Overlap-grouped diagnostic ($K$ labels, in-degree $d_j$)\\
 Batched Monte Carlo ($\widehat{\pi}_j$, Eq.~3-10) & $O(N(|V|+|E|))$ (bit-packed 64-trial words) & $O(|V|+|E|+B_b|V|)$ & Independent-primitive reference ($N$ trials, batch $B_b$)\\
@@ -162,12 +164,12 @@ Batched Monte Carlo ($\widehat{\pi}_j$, Eq.~3-10) & $O(N(|V|+|E|))$ (bit-packed 
 
 \subsubsection{Graph, State, and Input Contract}\label{input-contract}
 
-The proposed graph is
+The graph representation is
 \[
 G=(V,E),\qquad G\text{ is a directed acyclic graph}.
 \eqtag{3-1}
 \]
-Nodes will represent domain entities, and an edge $(i,j)$ will represent
+Nodes represent domain entities, and an edge $(i,j)$ represents
 permitted influence from $i$ to $j$. The predecessor set is
 $P(j)=\{i:(i,j)\in E\}$. Direction means modeled influence, which must be
 justified for each instantiation; it need not be physical flow in every domain.
@@ -209,25 +211,25 @@ without altering the GBBRPM core equations.
 Param. & Urban Drainage (DPWH Bitan-ag--Kolambog) & Software Dependencies (Express 4.18.2) & Electrical Distribution (Caltech SoCal Comp.~2)\\
 \midrule
 $B_i$ & Tier~1: observed obstruction $b_i\%/100$ or 5-point field grade (Table~\ref{tab:blockage-rubric}). Tier~2 (applied to FOI data): baseline $0.0$ + declared stress injections $\{0.25,0.50,0.75,1.00\}$ (\texttt{simulated\_\allowbreak scenario}). & OSV advisory severity mapped deterministically: None $\to 0.00$, Low $\to 0.25$, Moderate $\to 0.50$, High $\to 0.75$, Critical $\to 1.00$ (7 advisory-backed packages). & Baseline $0.0$ under normal-operation phasors; controlled node-disturbance injections $\{0.25,0.50,0.75,1.00\}$ (\texttt{simulated\_\allowbreak scenario}).\\
-$S_{ij}$ & Eq.~(3-7): $\min(1,L_{ij}/C_{ij})$ from documented $Q_{25}$/PCSWMM flow $L_{ij}$ and hydraulic capacity $C_{ij}$ ($\mathrm{m}^3/\mathrm{s}$, Manning-verified $<1\%$); $S_{ij}\in[0.4639,0.8471]$, mean $0.6417$. & Unit baseline $S_{ij}=1.0$ across all 128 reversed dependency-to-dependent edges (no empirical reachability weight claimed). & Eq.~(3-7): $\min(1,L_{ij}/C_{ij})$ where $L_{ij}$ is mean apparent power across 24 phasor snapshots (Eq.~3-8, kVA) and $C_{ij}$ is nameplate or $3V_{\mathrm{phase}}I_{\mathrm{rated}}/1000$ rating (kVA).\\
+$S_{ij}$ & Eq.~(3-7): $\min(1,L_{ij}/C_{ij})$ from documented $Q_{25}$/PCSWMM flow $L_{ij}$ and hydraulic capacity $C_{ij}$ ($\mathrm{m}^3/\mathrm{s}$, Manning consistency-checked $<1\%$ under documented design-depth conventions); $S_{ij}\in[0.4639,0.8471]$, mean $0.6417$ (zero saturated edges at $1.0\times$ load; $2$ at $1.25\times$, $6$ at $1.50\times$). & Unit baseline $S_{ij}=1.0$ across all 128 reversed dependency-to-dependent edges (no empirical reachability weight claimed). & Eq.~(3-7): $\min(1,L_{ij}/C_{ij})$ where $L_{ij}$ is mean apparent power across 24 phasor snapshots (Eq.~3-8, kVA) and $C_{ij}$ is nameplate or $3\times V_{\mathrm{phase}}\times I_{\mathrm{rated}}/1000$ rating (kVA).\\
 $\tau_{ij}$ & Neutral baseline $1.0$; controlled attenuation sweep $\{0,0.25,0.50,0.75,1.00\}$. & Neutral baseline $1.0$; uniform sensitivity sweep $\tau\in\{0,0.25,0.50,0.75,1.00\}$. & Neutral baseline $1.0$; controlled sensitivity sweep $\{0,0.25,0.50,0.75,1.00\}$.\\
 $w_{ij}$ & Effective edge weight $w_{ij}=S_{ij}\tau_{ij}\in[0,1]$ (heterogeneous $L/C$ weights at $\tau=1$). & Effective weight $w_{ij}=1\cdot\tau_{ij}=\tau_{ij}\in[0,1]$ (uniform across edges per sweep level). & Effective weight $w_{ij}=S_{ij}\tau_{ij}\in[0,1]$ (heterogeneous measured-loading weights at $\tau=1$).\\
 $Q_{ij}$ & Engine-derived $Q_{ij}=w_{ij}R_i\in[0,1]$ per directed reach $(i,j)$ (Eq.~3-2). & Engine-derived $Q_{ij}=w_{ij}R_i\in[0,1]$ per dependency-to-dependent edge (Eq.~3-2). & Engine-derived $Q_{ij}=w_{ij}R_i\in[0,1]$ per radial transformer/line segment (Eq.~3-2).\\
-$R_j$ & Engine-derived $1-(1-B_j)\prod_{i\in P(j)}(1-Q_{ij})$ (Eq.~3-4); dimensionless reach index (not flood probability). & Engine-derived Eq.~(3-4); comparative package-exposure index (not exploit probability). & Engine-derived Eq.~(3-4); comparative feeder-exposure index (not outage probability).\\
+$R_j$ & Engine-derived $1-(1-B_j)\prod_{i\in P(j)}(1-Q_{ij})$ (Eq.~3-4); dimensionless junction index (not flood probability). & Engine-derived Eq.~(3-4); comparative package-exposure index (not exploit probability). & Engine-derived Eq.~(3-4); comparative feeder-exposure index (not outage probability).\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-$R_i$ will be a continuous comparative index, not a calibrated probability.
-Its interpretation will be conditional on the selected graph, scenario, and
-normalization. Values from different domains will not be placed on a common
+$R_i$ is a continuous comparative index, not a calibrated probability.
+Its interpretation is conditional on the selected graph, scenario, and
+normalization. Values from different domains are never placed on a common
 severity or likelihood scale merely because they lie in $[0,1]$.
 
-$B_i$ will represent disturbance introduced directly at node $i$.
-$S_{ij}$ will describe the response of a relation or receiving context.
-$\tau_{ij}$ will describe transfer along that relation. The baseline will set
+$B_i$ represents disturbance introduced directly at node $i$.
+$S_{ij}$ describes the response of a relation or receiving context.
+$\tau_{ij}$ describes transfer along that relation. The baseline sets
 $\tau_{ij}=1$ where independently defensible heterogeneous values are unavailable.
-A non-neutral uniform sweep will test attenuation, not empirical calibration.
+A non-neutral uniform sweep tests attenuation, not empirical calibration.
 
 \paragraph{Direct-Neighbor (Local-State) Assumption.}
 By construction, the GBBRPM core update at any receiving node $j$ reads
@@ -242,15 +244,15 @@ cannot be disentangled by the scalar update alone
 
 \subsubsection{Relation-Level Contribution and Identifiability}
 
-For a directed edge, the model will use
+For a directed edge, the model uses
 \[
 Q_{ij}=S_{ij}\tau_{ij}R_i.
 \eqtag{3-2}
 \]
-This specified rule will make the contribution zero when the upstream state
-or either modifier is zero and will ensure that the contribution cannot exceed
+This specified rule makes the contribution zero when the upstream state
+or either modifier is zero and ensures that the contribution cannot exceed
 the current upstream state. It is a bounded response construction, not
-a physical law of transported load or energy. Branching will allow the same
+a physical law of transported load or energy. Branching allows the same
 upstream state to influence several receivers without interpreting it as a
 conserved quantity that must be divided among outgoing edges.
 
@@ -276,7 +278,7 @@ complement-product rule $R_j=1-(1-B_j)\prod_{i\in P(j)}(1-Q_{ij})\in[0,1]$.
 The effective edge weight is $w_{ij}=S_{ij}\tau_{ij}$. For fixed topology
 and local disturbances, any admissible factor pairs with the same product
 give the same node outputs. Separate interpretation of susceptibility and
-transmission will therefore require independent measurements or justified
+transmission therefore requires independent measurements or justified
 constructions; risk outputs alone do not identify both factors.
 
 \subsubsection{Aggregation Design and Its Rationale}
@@ -286,7 +288,7 @@ The complement of the receiving-node state is specified as
 c_j=(1-B_j)\prod_{i\in P(j)}(1-Q_{ij}),\qquad R_j=1-c_j.
 \eqtag{3-3}
 \]
-Thus the proposed update is
+Thus the receiving-state update is
 \[
 R_j=1-(1-B_j)\prod_{i\in P(j)}(1-Q_{ij}).
 \eqtag{3-4}
@@ -295,24 +297,23 @@ The local complement and incoming complements jointly determine the
 remaining modeled margin. Equation~(3-4) is exactly the associative
 extension of the established probabilistic-sum t-conorm to the local
 input and all incoming contributions \citep{klement2004}. The name
-GBBRPM will identify the specified graph-index architecture rather than
+GBBRPM identifies the specified graph-index architecture rather than
 a new aggregation operator. The chosen non-probabilistic interpretation
 does not confer probabilistic independence or event-union semantics,
 and does not itself establish a new mathematical mechanism.
 
-The study will explain this choice relative to alternative bounded
+This choice is justified relative to alternative bounded
 aggregators. Sum with clipping admits cumulative contributions but reaches
 its cap directly; a maximum retains only the strongest input; and an
 arithmetic mean can fall when a weak input is added. The selected product
 complement permits several nonzero contributions to increase the state
 without exceeding one. This rationale concerns required mathematical
-behavior; it does not establish superior physical realism. The planned
-matched-aggregation comparison in Section~\ref{aggregation-comparison}
-will assess that selection explicitly. RIPA's current-state modifiers
-and leaky noisy-OR's background-plus-parent form will be compared as
-close prior art \citep{faraji2026,fallet2012}; their domain-specific
-probability or risk meanings will not be silently replaced to claim
-a matched performance benchmark.
+behavior; it does not establish superior physical realism. The matched-aggregation
+comparison in Section~\ref{aggregation-comparison} assessed that selection
+explicitly. RIPA's current-state modifiers and leaky noisy-OR's
+background-plus-parent form are compared as close prior art
+\citep{faraji2026,pearl1988,fallet2012}; their domain-specific probability or
+risk meanings are not silently replaced to claim a matched performance benchmark.
 
 \subsubsection{Initialization, Recursion, and Output}
 
@@ -324,11 +325,11 @@ P(j)=\emptyset\quad\Longrightarrow\quad R_j=B_j.
 A source node may therefore contain local disturbance. Its risk is not
 automatically one. An isolated node follows the same rule.
 
-Nodes will be evaluated in a topological ordering. All predecessor states
-will be available before a receiver is computed. Each newly computed
-state will immediately become the upstream state for later relations;
-the engine will not substitute the original $B_i$ for an accumulated $R_i$.
-Disconnected components will be evaluated independently.
+Nodes are evaluated in a topological ordering, so all predecessor states
+are available before a receiver is computed. Each newly computed state
+immediately becomes the upstream state for later relations; the engine never
+substitutes the original $B_i$ for an accumulated $R_i$. Disconnected
+components are evaluated independently.
 
 Figure~\ref{fig:generic-node-example} illustrates these mechanisms.
 Appendix~\ref{app:worked-example} provides the complete step-by-step
@@ -383,17 +384,17 @@ disturbances do not trivially dominate receiving-state selection.
 \end{minipage}}\par}
 \medskip
 
-Final $R_i$ values will be sorted in descending order. Ties will represent
+Final $R_i$ values are sorted in descending order. Ties represent
 equal modeled standing under the declared numerical policy rather than
-receive an unsupported decision priority. Ranking is a derived output,
+receiving an unsupported decision priority. Ranking is a derived output,
 not an additional propagation mechanism.
 
 \subsubsection{Analytical Properties and Dependence Boundary}\label{dependence-boundary}
 
 The operator's basic boundedness and monotonicity are established
-properties \citep{klement2004}. The following arguments will confirm
-their consequences for this specified recursion, not claim a new theorem
-about t-conorms. Boundedness follows because every term in Equation~(3-4) belongs to
+properties \citep{klement2004}. The following arguments confirm
+their consequences for this specified recursion rather than claiming a new
+theorem about t-conorms. Boundedness follows because every term in Equation~(3-4) belongs to
 $[0,1]$. For an incoming contribution $x_k=Q_{kj}$,
 \[
 \frac{\partial R_j}{\partial x_k}
@@ -425,7 +426,7 @@ contributions share ancestry, yet Equation~(3-4) combines their collapsed
 scalar values as if they were separate inputs. Boundedness therefore does not
 establish dependence correction. This structural boundary is investigated
 explicitly through the matched shared-versus-independent branch controls
-(Section~\ref{dependence-controls}) and the prospective ancestry-aware
+(Section~\ref{dependence-controls}) and the ancestry-aware
 diagnostic (Section~\ref{ancestry-diagnostic}), rather than hidden behind a
 stable ranking or a high receiving-node state.
 
@@ -433,8 +434,8 @@ stable ranking or a high receiving-node state.
 
 \subsubsection{Per-Scenario Engine Algorithm}
 
-The engine will use node records and directed adjacency lists. For each
-scenario it will perform the following steps:
+The engine uses node records and directed adjacency lists. For each
+scenario it performs the following steps:
 \begin{enumerate}[label=\arabic*.,leftmargin=*]
 \item Validate unique node identifiers, edge endpoints, parameter types,
 finite values, admissible bounds, and the declared input representation.
@@ -448,61 +449,65 @@ apply Equation~(3-4), and retain the node and contribution trace.
 export outputs together with scenario and engine-version metadata.
 \end{enumerate}
 
-The interface will not infer missing disturbances from graph position.
-Node $B$ and edge $S$ or its complete primitive pair will be required.
-An explicit zero disturbance will be distinguished from an unavailable
-observation. If both direct $S$ and an $L/C$ pair are provided for an edge,
-the final contract will reject the ambiguous representation. Capacity
-must be positive, load nonnegative, and units compatible.
+The interface never infers missing disturbances from graph position.
+Node $B$ and edge $S$ (or its complete primitive pair) are required, and an
+explicit zero disturbance is distinguished from an unavailable observation.
+If both direct $S$ and an $L/C$ pair are provided for an edge, the engine
+rejects the ambiguous representation fail-closed. Capacity must be positive,
+load nonnegative, and units compatible. While the mathematical core supports
+edgeless DAGs ($R_j = B_j$), the interactive prototype import schema requires
+at least one directed edge (\texttt{min\_length=1}) so that relation-level
+tracing is exercised on every imported scenario.
 
-Input violations will produce a reasoned validation failure instead of
-silently clipping malformed inputs. Clipping will apply only to the
-declared susceptibility mapping. Floating-point behavior near zero and
-saturation will be checked against high-precision worked cases. The
-engine will report the numerical tolerance used by its tests and ranking
-policy; any change to the arithmetic implementation will require
-regression comparison with the specified equations.
+Input violations produce a reasoned validation failure instead of silently
+clipping malformed inputs, with clipping applied only inside the declared
+susceptibility mapping. Floating-point behavior near zero and saturation was
+verified against high-precision worked cases. The engine reports the numerical
+tolerance used by its tests and ranking policy, and any arithmetic change
+requires regression comparison against the specified equations.
 
 \subsubsection{Prototype Integration and Visualization}
 
-The research prototype will connect a React/Vite graph interface, a FastAPI
+The research prototype connects a React/Vite graph interface, a FastAPI
 validation service, and the versioned GBBRPM evaluation engine
 (Figure~\ref{fig:prototype-architecture}). Synthetic and user-imported DAGs
-will use the same input contract; an operational adapter will remain inactive
-until suitable provenance-complete data are available. The evaluated package
-version or source revision will be recorded.
+share the same input contract, while the operational adapter remains inactive
+until suitable provenance-complete data become available. The evaluated
+package version (\texttt{gbbrpm} Python package \texttt{0.1.0}, distinct from
+the \texttt{v2.0.0-protocol-freeze} benchmark release tag) and source revision
+are recorded.
 
 \input{figures/fig_prototype_architecture}
 
-The interface will expose validated inputs, node rankings, and engine-computed
-$B$, $Q$, and $R$ traces. Optional replay will present stored results, with
+The interface exposes validated inputs, node rankings, and engine-computed
+$B$, $Q$, and $R$ traces. Optional replay presents stored results, with
 concurrent independent branches and receiving states that settle after incoming
-contributions arrive. Display modes will preserve numerical results; their
-timing will not represent physical propagation speed. Trace assembly and
-rendering costs will be distinguished from scalar evaluation.
+contributions arrive. Display modes preserve numerical results, and their
+timing does not represent physical propagation speed. Trace assembly and
+rendering costs are separated from scalar evaluation.
 
-Prototype work for this study will prioritize functional consistency and
-inspection of the specified model. Additional presentation features will be
-outside the planned mechanism evaluation. Appendix~\ref{app:prototype-contract}
-records the supporting contract and outstanding checks.
+Prototype work prioritized functional consistency and inspection of the
+specified model; additional presentation features remained outside the
+mechanism evaluation. Appendix~\ref{app:prototype-contract} records the
+supporting contract and functional verification scope.
 
-\subsubsection{Module-by-Module Implementation and Verification Plan}
+\subsubsection{Module-by-Module Implementation and Verification Architecture}
 \label{implementation-plan}
 
 To translate the architectural phases in Section~\ref{research-design} and
-the schedule in Section~\ref{study-timeline} into an auditable software
-engineering workflow, Table~\ref{tab:implementation-plan} maps every
+the execution workflow in Section~\ref{study-timeline} into an auditable
+software engineering record, Table~\ref{tab:implementation-plan} maps every
 repository module to its primary callable entrypoint, automated
-\texttt{pytest} verification assertions, and assigned team ownership. Core
-mathematical, solver, benchmark, and pipeline implementation is owned by
+\texttt{pytest} verification assertions, and team ownership. Core
+mathematical, solver, benchmark, and pipeline implementation was owned by
 \texttt{JCE}, while independent verification, domain spot-checks, prototype
 and replication quality assurance, prior-art cross-checking, and compliance
-auditing are assigned to \texttt{DJA}, \texttt{GMA}, \texttt{JJC}, and
+auditing were assigned to \texttt{DJA}, \texttt{GMA}, \texttt{JJC}, and
 \texttt{SMF}.
 
 \begin{table}[htbp]
 \centering
-\caption{Module-by-module technical implementation, verification, and ownership plan.}
+\caption{Module-by-module technical implementation, verification, and ownership matrix.}
 \label{tab:implementation-plan}
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
@@ -527,17 +532,17 @@ Module & Primary entrypoint(s) & Automated \texttt{pytest} assertions & Owner(s)
 \subsection{Data Sources, DAG Construction, and Parameterization}
 \label{domain-parameterization}
 
-Each domain will be documented using the same template: source and version;
+Each domain was documented using the same template: source and version;
 node and edge meanings; direction and acyclicity; local disturbance;
 susceptibility and transmission; missingness or excluded records; and
 permitted output interpretation. Observed, documented, derived, assumed,
-synthetic, and simulated fields will be labeled separately.
+synthetic, and simulated fields are labeled separately.
 
 \subsubsection{Drainage Instantiation}
 
-Nodes and directed relations will represent engineered urban drainage
+Nodes and directed relations represent engineered urban drainage
 junctions or outfalls and permitted gravity-fed downstream reaches. A
-load-to-capacity adapter will derive relation susceptibility via
+load-to-capacity adapter derives relation susceptibility via
 \[
 u_{ij}=\frac{L_{ij}}{C_{ij}},\qquad S_{ij}=\min(1,u_{ij}),
 \quad L_{ij}\ge0,\ C_{ij}>0.
@@ -559,37 +564,51 @@ which passes \textbf{Gate~A (Real-Data DAG Instantiation and Mechanism Study)}.
 The extracted network contains 11 nodes (three headwater sources, six
 intermediate/diversion/confluence junctions, and two coastal outfalls) and 11
 directed gravity-flow reaches forming a validated single weakly connected DAG
-with zero self-loops and zero duplicate edges. Documented $Q_{25}$ and PCSWMM
-discharges $L_{ij}$ and conduit capacities $C_{ij}$ ($\mathrm{m}^3/\mathrm{s}$),
-independently cross-checked against Manning's conveyance equation within
-$<1\%$ relative error across all 11 reaches, yield heterogeneous
+with zero self-loops and zero duplicate edges. Documented $Q_{25}$ (25-year design discharge) and PCSWMM discharges $L_{ij}$
+and conduit capacities $C_{ij}$ ($\mathrm{m}^3/\mathrm{s}$), consistency-checked
+against Manning's conveyance equation within $<1\%$ relative error using the
+PLANADES design roughness ($n$) and slope ($S$) under documented reach
+flow-depth conventions (open-channel depth $D=1.6\text{ m}$ for \texttt{BDC-2}
+versus full closed-conduit flow for \texttt{BDC-1}), yield heterogeneous
 susceptibilities $S_{ij}\in[0.4639,0.8471]$ (mean $0.6417$, zero saturated
-edges at $1.0\times$ load), with no dual $S$ column stored. Crucially, the
-topology captures an authentic real-world \emph{shared-ancestry reconvergence
-diamond}: flow splits at the Agora Street diversion tap
-(\texttt{J\_\allowbreak AGORA\_\allowbreak SPLIT}, PCSWMM \texttt{J16}) into
-the main trunk (\texttt{BCI-1B\_\allowbreak POST} $\to$
+edges at $1.0\times$ load; $2$ edges saturate at $1.25\times$ and $6$ at
+$1.50\times$), with no dual $S$ column stored. Following the documented
+$L$-source convention (\texttt{BDC-2}, \texttt{BCI-1T}, and \texttt{KCI-1}
+use tabulated $Q_{25}$ values whereas \texttt{BCI-1A\_UP}, \texttt{BDC-1}, and
+\texttt{BCI-1B\_POST} use PCSWMM discharges; substituting PCSWMM on
+\texttt{BDC-2} and \texttt{BCI-1T} shifts $S$ to $0.821$ vs.\ $0.617$ and
+$0.475$ vs.\ $0.691$, respectively, while \texttt{BCI-1A\_OUT} differs by
+$\sim 4\%$ [$4.11\%$] and the \texttt{C50}/\texttt{C26}/\texttt{C17}
+conduit-split accounting shows $1.8\%$ mass-balance non-closure), all source
+choices remain logged transparently in the case provenance manifest without
+altering the frozen inputs. The topology captures a design-network
+\emph{shared-ancestry reconvergence diamond}: flow splits at the Agora Street
+diversion tap (\texttt{J\_\allowbreak AGORA\_\allowbreak SPLIT}, PCSWMM
+\texttt{J16}) into the main trunk (\texttt{BCI-1B\_\allowbreak POST} $\to$
 \texttt{BCI-1A\_\allowbreak UP}) and the twin $3.0\,\mathrm{m}\times 3.0\,\mathrm{m}$
 Agora diversion box culvert (\texttt{BDC-1}) before reconverging at the
 Puntod--Lapasan confluence (\texttt{J\_\allowbreak AGORA\_\allowbreak CONF},
 PCSWMM \texttt{J5}), alongside the inter-basin Camaman-an--Bolonsiri diversion
-(\texttt{BDC-2}) into Kolambog Creek. Consistent with Section~\ref{design-requirements},
-converging junctions such as \texttt{J\_\allowbreak AGORA\_\allowbreak CONF}
-are valid DAG nodes rather than cycles, whereas discharge-incomplete branches
+(\texttt{BDC-2}) into Kolambog Creek. Consistent with
+Section~\ref{design-requirements}, converging junctions such as
+\texttt{J\_\allowbreak AGORA\_\allowbreak CONF} are valid DAG nodes rather
+than cycles, whereas discharge-incomplete branches
 (\texttt{BCI-3A}/\texttt{3B}, \texttt{BDC-2D}, sub-barrel splits, and
 disconnected street lines in Contract ID \texttt{22KD0016} and Barangay Bugo)
-are explicitly excluded and logged in the case manifest.
+are explicitly excluded and logged in the case manifest. The FOI package
+contained tabular and PDF PCSWMM summaries rather than a runnable
+\texttt{.inp} SWMM model file.
 
 By contrast, the case receives a \textbf{Gate~B FAIL (Exploratory Field
 Context Only)} verdict for confirmatory operational flood validation. The
 accompanying June 10, 2025 flooding inspection report
 (\texttt{CDO 2ND DEO\_\allowbreak FLOODING AREAS.pdf}, hotspots
-\texttt{B01}--\texttt{B16}) \citep{dpwh2026foi} records positive-only flood
+\texttt{B01}--\texttt{B16}) \citep{dpwh2025flood} records positive-only flood
 locations along the \emph{existing} pre-intervention channel without
 non-flooded control sites or pre-event observed blockage $B_i$, whereas UP
 PLANADES models the 2016 \emph{proposed} Master Plan intervention topology
 incorporating diversions \texttt{BDC-1} and \texttt{BDC-2}. Accordingly, those
-hotspots provide strictly exploratory geographic context and will never be
+hotspots provide strictly exploratory geographic context and are never
 presented as confirmatory operational ground truth. Per the DPWH RO-X release
 conditions (\texttt{FOI-REQ-2026-7383}), raw agency PDFs and archives remain
 external to public repositories, extracted model tables strip all personal
@@ -599,7 +618,10 @@ redistributed.
 \paragraph{Two-Tier Blockage-to-$B_i$ Measurement and Fallback Rubric.}
 In the urban drainage instantiation, $B_i\in[0,1]$ is defined operationally as
 the fractional cross-sectional obstruction severity (due to debris, siltation,
-or structural constriction) at junction $i$. Table~\ref{tab:blockage-rubric}
+or structural constriction) at junction $i$, propagated downstream as a
+comparative downstream exposure, debris, and surcharge-transfer index along
+gravity conveyance rather than as upstream hydraulic backwater pooling (which
+remains out of scope for acyclic GBBRPM~v1). Table~\ref{tab:blockage-rubric}
 establishes the deterministic two-tier assignment protocol governing both
 observed inspection records and unobserved baselines. Because the DPWH FOI
 package lacks uniform node-level blockage measurements across all 11 DAG
@@ -621,107 +643,105 @@ tagged \texttt{record\_\allowbreak origin = simulated\_\allowbreak scenario}.
 Tier \& condition & Raw input source & Deterministic mapping to $B_i\in[0,1]$ & Provenance tag\\
 \midrule
 Tier~1a: Observed quantitative inspection & Measured cross-sectional obstruction $b_i\in[0,100]\%$ & $B_i=\min(1,\max(0,b_i/100))$ & \texttt{observed\_\allowbreak inspection}\\
-Tier~1b: Observed ordinal field scale & Standardized 5-point inspection grade & Clear ($0\%$): $0.00$; Minor ($1$--$25\%$): $0.25$; Moderate ($26$--$50\%$): $0.50$; Severe ($51$--$75\%$): $0.75$; Complete ($>75\%$): $1.00$ & \texttt{observed\_\allowbreak ordinal\_\allowbreak grade}\\
+Tier~1b: Observed ordinal field scale & Standardized 5-point inspection grade & Clear ($0\%$): $0.00$; Minor ($1$--$25\%$): $0.25$; Moderate ($26$--$50\%$): $0.50$; Severe ($51$--$75\%$): $0.75$; Complete ($>75\%$): $1.00$ (conservative upper-endpoint mapping per band) & \texttt{observed\_\allowbreak ordinal\_\allowbreak grade}\\
 Tier~2: Missing in dataset (applied to DPWH FOI case) & No full-DAG node blockage record & Baseline $B_i=0.0$; controlled stress injections $B_i\in\{0.25,0.50,0.75,1.00\}$ & \texttt{baseline\_\allowbreak zero\_\allowbreak no\_\allowbreak observed\_\allowbreak blockage}; \texttt{simulated\_\allowbreak scenario}\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-SWMM scenarios will supply an external hydraulic sensitivity reference aligned
-to the corresponding graph, intervention, and node mapping. Acyclic downstream
-influence does not represent pressurized hydraulic backwater, surcharge,
-ponding, or flow reversal (which violate Equation~(3-1) and remain out of
-scope for GBBRPM v1 per Section~\ref{design-requirements}). Simulated
-hydraulic reference outputs will remain distinct from field observations.
+SWMM scenarios supplied an external hydraulic sensitivity reference aligned
+to the corresponding graph, intervention, and node mapping
+(Appendix~\ref{app:preliminary}). Acyclic downstream influence does not
+represent pressurized hydraulic backwater, surcharge, ponding, or flow reversal
+(which violate Equation~(3-1) and remain out of scope for GBBRPM v1 per
+Section~\ref{design-requirements}). Simulated hydraulic reference outputs
+remain distinct from field observations.
 
 \subsubsection{Software-Dependency Instantiation}
 
-Packages will represent nodes, with edges directed from a dependency to
+Packages represent nodes, with edges directed from a dependency to
 its dependent so that modeled influence reaches the consuming package.
-The preliminary Express 4.18.2 case has 71 packages and 128 edges.
+The verified Express 4.18.2 case has 71 packages and 128 edges.
 Version-specific advisory evidence and the declared severity mapping
-(Table~\ref{tab:cross-domain-mapping}) will provide $B_i$; severity categories
-will be treated as bounded index inputs rather than calibrated exploit
+(Table~\ref{tab:cross-domain-mapping}) provide $B_i$; severity categories
+are treated as bounded index inputs rather than calibrated exploit
 probabilities.
 
-The initial case will retain $S_{ij}=1$ and neutral baseline transmission.
-The uniform sensitivity sweep will use
-$\tau\in\{0,0.25,0.50,0.75,1.00\}$.
-The topology and advisory snapshots will be versioned. Consistent with the
+The case retains $S_{ij}=1$ and neutral baseline transmission, and the
+uniform sensitivity sweep used $\tau\in\{0,0.25,0.50,0.75,1.00\}$.
+The topology and advisory snapshots were versioned. Consistent with the
 fail-closed cycle policy in Section~\ref{design-requirements}, cyclic
-dependency input will be rejected by the DAG engine without silent edge
+dependency input is rejected by the DAG engine without silent edge
 removal; any separately proposed SCC-condensation approach would require its
 own redefined super-node semantics outside GBBRPM v1.
 
-Shared \texttt{qs} and \texttt{send} paths in the preliminary Express
-case will be identified as reconvergence rather than independent sources.
-The case will test mapping and parameter response, not future incident
+Shared \texttt{qs} and \texttt{send} paths in the Express case were
+identified as reconvergence rather than independent sources.
+The case tested mapping and parameter response rather than future incident
 prediction.
 
 \subsubsection{Electrical Instantiation}
 
-The electrical workflow will separate full-network import verification
+The electrical workflow separated full-network import verification
 from the observable Component 2 mechanism study using the authorized
-Caltech SoCal 28-Bus data \citep{xie2025}. The preliminary full import
+Caltech SoCal 28-Bus data \citep{xie2025}. The full import
 contains 187 bus records and 177 active connections; import counts alone
-will not establish physical acyclicity or fault prediction.
+do not establish physical acyclicity or fault prediction.
 
-Component 2 will be selected using observability, authorized topology,
-traceable meters, and DAG compatibility. Zero-impedance-connected buses
-will be consolidated using the documented adapter. The preliminary complete
-component has 13 nodes and 12 elements; exclusion of an unobserved element
-leaves a 12-node, 11-edge arborescence. This fit-for-purpose case will not be
+Component 2 was selected using observability, authorized topology,
+traceable meters, and DAG compatibility, with zero-impedance-connected buses
+consolidated through the documented adapter. The complete component has 13
+nodes and 12 elements; excluding one unobserved element leaves a 12-node,
+11-edge radial out-tree (out-arborescence). This fit-for-purpose case is not
 treated as a representative sample of distribution grids.
 
-Synchronized phasors will provide real and reactive loading.
-For $T$ aligned snapshots, downstream powers will first be aggregated
-within each snapshot, then converted to apparent power:
+Synchronized phasors provided real and reactive loading.
+For $T$ aligned snapshots, downstream powers were first aggregated
+within each snapshot and then converted to apparent power:
 \[
 L_{ij}=\frac1T\sum_{t=1}^T
 \sqrt{P_{ij,t}^{\,2}+Q_{ij,t}^{\,2}}.
 \eqtag{3-8}
 \]
-The magnitude of mean $P$ and $Q$ will not be substituted for this mean
-of magnitudes. Transformer capacity will follow the documented nameplate
-policy; three-phase line capacity in kVA will be
-$3V_{\mathrm{phase}}I_{\mathrm{rated}}/1000$
-for voltage in volts and current in amperes. Equation~(3-7) will then
-supply electrical susceptibility.
+The magnitude of mean $P$ and $Q$ is not substituted for this mean
+of magnitudes. Transformer capacity follows the documented nameplate
+policy, and three-phase line capacity in kVA is
+$3\times V_{\mathrm{phase}}\times I_{\mathrm{rated}}/1000$
+for voltage in volts and current in amperes. Equation~(3-7) then
+supplies electrical susceptibility.
 
 The source and terminal-meter assignments, synchronization tolerance,
 unusable meters, neighboring-feeder exclusion, and unallocated residual
-power will be recorded. The preliminary calculation used 24 normal-operation
-snapshots. Declared disturbances will be injected for controlled scenarios;
-they will not be relabeled as observed faults. Mains-register unit
-inconsistencies will be documented, with phasor-derived loading retained
-as the selected input.
+power were recorded across 24 normal-operation snapshots. Declared
+disturbances were injected for controlled scenarios and are never relabeled as
+observed faults. Mains-register unit inconsistencies were documented, with
+phasor-derived loading retained as the selected input.
 
-Independent switching-event analysis will be conditional on event-aligned
-measurements and outcomes. Existing normal-operation coverage does not
-provide those outcomes. Restricted raw measurements and credentials will
-not be included in the public manuscript package.
+Independent switching-event analysis remains conditional on event-aligned
+measurements and outcomes, which the available normal-operation coverage does
+not provide (Gate~B FAIL). Restricted raw measurements and credentials are
+excluded from the public manuscript package.
 
 \subsection{Controlled Experiments and Comparative Conditions}
 \label{controlled-experiments}
 
-The research will use linear, branching, converging, reconverging, and
-mixed DAGs to separate mechanisms before examining combined behavior.
+The controlled fixture suite used linear, branching, converging, reconverging,
+and mixed DAGs to separate mechanisms before examining combined behavior.
 Figure~\ref{fig:network-set} is a schematic overview; the executable
-fixtures, not the abbreviated diagram, will define every node and edge.
+fixtures, not the abbreviated diagram, define every node and edge.
 
 \input{figures/fig_network_set}
 
-The preliminary N1--N5 inventory contains 6, 8, 8, 7, and 20 nodes and
+The N1--N5 fixture inventory contains 6, 8, 8, 7, and 20 nodes and
 5, 7, 7, 7, and 27 edges respectively. The reconstructed N1--N5 fixture
-inputs will be versioned and frozen for reviewed reruns. Their provenance
-will distinguish them from the earlier fixture inputs, which are unavailable
-for direct file comparison. Agreement with preserved historical outputs
-does not establish that the reconstructed files are identical to those
-earlier inputs.
+inputs were versioned and frozen for reviewed reruns, with provenance
+distinguishing them from earlier fixture inputs that are unavailable for
+direct file comparison. Agreement with preserved historical outputs does not
+establish that the reconstructed files are identical to those earlier inputs.
 
 \begin{table}[H]
 \centering
-\caption{Preliminary scenario configuration proposed for reviewed reruns.}
+\caption{Controlled N1--N5 fixture scenario configuration for reviewed reruns.}
 \label{tab:planned-scenarios}
 \small
 \begin{tabularx}{\textwidth}{@{}L L r@{}}
@@ -729,7 +749,7 @@ earlier inputs.
 Family & Configuration & Runs\\
 \midrule
 Source severity & Four levels across five networks & 20\\
-Drainage $L/C$ stress & Five load scales across five networks & 25\\
+Controlled N1--N5 $L/C$ stress & Five load scales across five networks & 25\\
 Disturbance location & Selected historical locations & 36\\
 Multi-source configurations & Selected source subsets in N3 and N5 & 10\\
 Intermediate disturbance & Three nodes and three severities across five networks & 45\\
@@ -739,32 +759,31 @@ Total & Existing configuration; added protocols counted separately & 136\\
 \end{tabularx}
 \end{table}
 
-The reviewed reruns will retain severity levels
+The reviewed reruns retained severity levels
 $B\in\{0.25,0.50,0.75,1.00\}$ and load scales
-$\{0.50,0.75,1.00,1.25,1.50\}$ unless a documented protocol revision is
-needed. Location tests will set the selected source to $0.75$ while
-clearing other local disturbances. Intermediate tests will retain
-baseline disturbances and add the selected local term.
-Exact fixtures and source subsets will be listed in the run manifest.
+$\{0.50,0.75,1.00,1.25,1.50\}$. Location tests set the selected source to
+$0.75$ while clearing other local disturbances, and intermediate tests
+retained baseline disturbances while adding the selected local term.
+Exact fixtures and source subsets are recorded in the run manifest.
 
-Paired comparison conditions will include local-only $R_j=B_j$;
+Paired comparison conditions included local-only $R_j=B_j$;
 the same propagation rule with uniform $S=0.25$, $0.50$, or $0.75$;
-and heterogeneous-susceptibility GBBRPM. A topology-only descriptor will
-use normalized directed in-degree $d_{\mathrm{in}}(j)/(|V|-1)$ for
+and heterogeneous-susceptibility GBBRPM. A topology-only descriptor used
+normalized directed in-degree $d_{\mathrm{in}}(j)/(|V|-1)$ for
 $|V|>1$, with zero for a single-node graph. This descriptor represents
 incoming structural position, not a physical risk reference.
 
 Changing $B$ or $S$ on fixed topology leaves the structural descriptor
-unchanged. The analysis will quantify how GBBRPM responds instead.
-Comparison with a topology score will establish different information
+unchanged, whereas the analysis quantified how GBBRPM responds instead.
+Comparison with a topology score demonstrates different information
 dependence, not universal superiority over structural methods.
-Additional structural-comparison runs will be recorded separately from
-the preliminary 136-run count.
+Additional structural-comparison runs were recorded separately from
+the historical 136-run count.
 
 \subsubsection{Matched Bounded-Aggregation Comparison}
 \label{aggregation-comparison}
 
-The study will separately compare the maximum, probabilistic-sum, and
+The study separately compared the maximum, probabilistic-sum, and
 bounded-sum t-conorms \citep{klement2004}. For a bounded input vector
 $\mathbf{x}$, their definitions are
 \[
@@ -775,10 +794,10 @@ $\mathbf{x}$, their definitions are
 \end{aligned}
 \eqtag{3-9}
 \]
-The input vector at each receiver will contain its local $B_j$ and
+The input vector at each receiver contains its local $B_j$ and
 every incoming contribution. Graph, $B$, $S$, $\tau$, and topological
-order will be held fixed across conditions. Two complementary analyses
-will be performed: an operator-only comparison using identical supplied
+order were held fixed across conditions. Two complementary analyses
+were performed: an operator-only comparison using identical supplied
 contribution vectors, and an end-to-end comparison in which each variant
 recomputes all upstream states recursively with its own aggregator.
 This prevents a comparison variant from incorrectly inheriting states
@@ -787,94 +806,92 @@ computed by the GBBRPM baseline.
 For illustration, inputs $(0,0.5,0.5)$ give $0.5$, $0.75$, and $1.0$
 under maximum, probabilistic sum, and bounded sum respectively. These
 are algebraic examples, not new experimental findings. A chain with
-one source disturbance and no intermediate local disturbance will
-provide an agreement control because each receiver has only one
-nonzero input. Independent convergence, multiple local-plus-incoming
-terms, and reconvergence will expose differing accumulation behavior.
+one source disturbance and no intermediate local disturbance provided
+an agreement control because each receiver has only one nonzero input,
+whereas independent convergence, multiple local-plus-incoming terms, and
+reconvergence exposed differing accumulation behavior.
 
-The comparison will use the documented N1--N5 configurations and their
-severity and source-condition sweeps. Per-node paired differences,
-terminal states, saturation fraction, Spearman agreement, and
-tie-aware top-$k$ overlap will be reported. Saturation fraction will
-count nodes with $R\ge1-10^{-12}$ and will be labeled as a numerical
-reporting criterion. Constant-rank cases will follow the undefined
-correlation policy in Section~\ref{analysis-reproducibility}.
-Source count and reconvergence will be reported separately.
+The comparison used the documented N1--N5 configurations and their
+severity and source-condition sweeps, reporting per-node paired differences,
+terminal states, saturation fraction, Spearman agreement, and tie-aware
+top-$k$ overlap. Saturation fraction counts nodes with $R\ge1-10^{-12}$ and
+is labeled as a numerical reporting criterion. Constant-rank cases followed
+the undefined correlation policy in Section~\ref{analysis-reproducibility},
+and source count and reconvergence were reported separately.
 
 All three operators are bounded and monotone; those properties alone
-will not identify a preferred choice. The analysis will characterize
+do not identify a preferred choice. The analysis characterized
 accumulation, saturation, and ranking tradeoffs under the declared
-index semantics. Improved physical or operational prioritization will
-require an independent reference. Diagnostic variants will be separately
-versioned in the experiment runner and counted outside the historical
-136-run suite; they will not overwrite the frozen GBBRPM baseline.
+index semantics; improved physical or operational prioritization requires
+an independent reference. Diagnostic variants were separately versioned in
+the experiment runner and counted outside the historical 136-run suite
+without overwriting the frozen GBBRPM baseline.
 
 \input{chapters/reference_benchmark}
 
 \subsection{Properties, Sensitivity, Robustness, and Dependence}
 \label{behavioral-evaluation}
 
-Analytical arguments will be complemented by implementation tests for
+Analytical arguments were complemented by implementation tests for
 zero disturbance, isolated nodes, chains, independent convergence,
 reconvergence, zero edge modifiers, and saturated local disturbance.
-Randomized admissible DAG/input cases will test the implementation against
-the declared properties. Passing finitely many tests will not replace
-the analytical argument.
+Randomized admissible DAG/input cases tested the implementation against
+the declared properties, recognizing that passing finitely many tests does
+not replace the analytical argument.
 
-Sensitivity tests will vary severity, source location, susceptibility,
+Sensitivity tests varied severity, source location, susceptibility,
 uniform transmission, intermediate disturbance, and source combinations,
-holding unrelated inputs fixed. Outputs will include node and terminal
+holding unrelated inputs fixed. Recorded outputs included node and terminal
 states, maximum and mean risk, risk sum, and node counts above an
-explicit reporting cutoff. A cutoff will be an analytical choice rather
-than a physical failure threshold.
+explicit reporting cutoff (an analytical choice rather than a physical
+failure threshold).
 
-The planned robustness protocol will use 600 trials at each relative
-perturbation magnitude $\delta\in\{0.05,0.10,0.20\}$ with seed 41.
-For this protocol, each edge susceptibility will be independently perturbed
-as $S'_{ij}=\min(1,\max(0,S_{ij}(1+\epsilon_{ij})))$,
-where $\epsilon_{ij}$ is uniform on $[-\delta,\delta]$.
-Topology, disturbances, and transmission will remain fixed.
-This stated protocol will be versioned; earlier outputs will not be
-assumed identical if their generation conventions differ.
+The robustness protocol used 600 trials at each relative perturbation
+magnitude $\delta\in\{0.05,0.10,0.20\}$ with seed 41. Each edge
+susceptibility was independently perturbed as
+$S'_{ij}=\min(1,\max(0,S_{ij}(1+\epsilon_{ij})))$, where $\epsilon_{ij}$ is
+uniform on $[-\delta,\delta]$, while topology, disturbances, and transmission
+remained fixed. This protocol was versioned separately, and historical
+exploratory outputs are not assumed identical where generation conventions
+differed.
 
 \subsubsection{Specified Ancestry-Aware Diagnostic and Its Evaluation}
 \label{ancestry-diagnostic}
 
-The prospective diagnostic will assign each node a set of local-origin labels.
-A positive local term will introduce that node's own label; a positive incoming
-contribution will carry the union of its predecessor's labels. At each receiver,
-positive incoming contributions will be vertices in an overlap graph, joined
-when their label sets intersect. Connected components will define groups,
+The ancestry-aware diagnostic assigns each node a set of local-origin labels.
+A positive local term introduces that node's own label; a positive incoming
+contribution carries the union of its predecessor's labels. At each receiver,
+positive incoming contributions form vertices in an overlap graph, joined
+when their label sets intersect. Connected components define groups,
 including transitive overlap; within each group only the largest contribution
-will be retained. The receiver's local term and these group maxima will be
-combined by complement product. The variant will compute its own upstream
-states and carry union label sets in topological order. This definition will
-be versioned prospectively; it will not retroactively authenticate historical
-outputs whose exact grouping convention differs.
+is retained. The receiver's local term and these group maxima are
+combined by complement product. The variant computes its own upstream
+states and carries union label sets in topological order. This definition was
+versioned under the frozen protocol and does not retroactively authenticate
+historical outputs whose grouping convention differed.
 
 The grouping may merge partially overlapping lineages that also contain
 independent origins, and may discard independent edge opportunities from a
 certain common source. The matched controls in Section~\ref{dependence-controls}
-will test these failure cases. Reference error and fixed-budget selection will
-be reported alongside ordinary GBBRPM and the restricted-tree comparator,
-not merely the difference between
-variants. Runtime, peak memory, lineage-set sizes, and pairwise overlap checks
-will also be recorded. With $K$ origin labels and in-degree $d_j$
-at receiver $j$, a straightforward set implementation can require
-$O(K\sum_j d_j^2)$ overlap work in addition to propagation and label storage;
-it will not inherit the scalar core's linear-time claim.
+tested these failure cases. Reference error and fixed-budget selection were
+reported alongside ordinary GBBRPM and the restricted-tree comparator rather
+than merely comparing differences between variants, with runtime, peak memory,
+lineage-set sizes, and pairwise overlap checks also recorded. With $K$ origin
+labels and in-degree $d_j$ at receiver $j$, a straightforward set
+implementation requires $O(K\sum_j d_j^2)$ overlap work in addition to
+propagation and label storage and does not inherit the scalar core's
+linear-time claim.
 
-The protocol will not promise a successful correction. The diagnostic may
-improve some regimes and worsen others. Any newly designed extension will
-require a revised specification, development evaluation, and unused evaluation
-cases; it will not be tuned on the held-out reference outcomes and then
-reported as independently validated. Findings about this diagnostic will not
-be generalized to all dependence-aware methods.
+The protocol did not presume a successful correction, as the diagnostic may
+improve some regimes and worsen others. Any newly designed extension requires
+a revised specification, development evaluation, and unused evaluation cases
+rather than tuning on held-out reference outcomes. Findings about this
+diagnostic are not generalized to all dependence-aware methods.
 
 \subsection{Computational and Input-Cost Assessment}
 \label{computational-scalability}
 
-The lightweight claim will be assessed as a resource and representation
+The lightweight claim was assessed as a resource and representation
 tradeoff. With adjacency-list storage and constant-cost edge operations,
 DAG checking, topological ordering, and propagation require
 \[
@@ -882,96 +899,96 @@ O(|V|+|E|),
 \quad\text{whereas complete comparison sorting adds }O(|V|\log|V|).
 \eqtag{3-18}
 \]
-Graph and stored contribution-trace memory will be $O(|V|+|E|)$.
+Graph and stored contribution-trace memory are $O(|V|+|E|)$.
 The claim applies to one scenario with prepared inputs. Domain adapters,
 data retrieval, many repeated scenarios, and interface rendering have
 additional costs.
 
-Sparse DAG sizes will initially include
-$|V|\in\{20,50,100,250,500,1000\}$ with recorded edge counts, followed
-by a denser-series stress test at 20, 50, 100, and 250 nodes with
-$|E|=\lfloor0.25|V|(|V|-1)/2\rfloor$. A seeded random topological
-ordering will restrict all edges to forward pairs, and unique pairs
-will be selected up to the declared edge count. Sparse cases will target
-three edges per node. Graphs and bounded inputs will be fixed by seed
-41. Five warm-up runs and 30 measured repetitions per
-configuration will provide median, interquartile range, and raw timings.
-Graph validation/order, propagation, ranking, and total engine evaluation
-will be timed separately, alongside peak memory under a stated measurement
-boundary. Hardware, operating system, language, library versions, and
-timer/memory instrumentation will be recorded.
+The sparse DAG series included $|V|\in\{20,50,100,250,500,1000\}$ with
+recorded edge counts, followed by a denser-series stress test at 20, 50, 100,
+and 250 nodes with $|E|=\lfloor0.25|V|(|V|-1)/2\rfloor$. A seeded random
+topological ordering restricted all edges to forward pairs, and unique pairs
+were selected up to the declared edge count, with sparse cases targeting
+three edges per node. Graphs and bounded inputs were fixed by seed 41. Five
+warm-up runs and 30 measured repetitions per configuration provided median,
+interquartile range, and raw timings. Graph validation/order, propagation,
+ranking, and total engine evaluation were timed separately alongside isolated
+\texttt{tracemalloc} peak Python heap memory. Hardware, operating system,
+language, library versions, and timer/memory instrumentation were recorded.
 
-The same prepared inputs will be used for relevant local, uniform, structural,
-aggregation, restricted-tree, and recursion-ablation implementations. The ancestry-aware variant
-will be timed separately with label preparation included. Restricted-tree
-construction and per-target calculation will also be timed, including all
-requested targets; it will not be compared as if its preprocessing were free. Simpler baselines may
-remain cheaper. Reference comparisons will state trial count and sampling
-precision. They will time one full $N=100{,}000$-trial solve per general-DAG
-scenario and repeat the solve five times on one preselected graph per size
-(forward-edge family, seed 1001, $w=0.5$, initial $B=0.5$). Deterministic methods will retain the
-30-repetition protocol on those same graphs. Reference preparation, simulation,
-and ranking will be separated, and batching/vectorization choices will be
-reported. A one-pass index and repeated probabilistic estimation will not be
-claimed to provide identical fidelity simply because they share inputs. A required-input inventory will separately list observed and
-derived quantities, adapter effort, and missingness requirements.
-A smaller core will not imply easy data acquisition.
+The same prepared inputs were used for relevant local, uniform, structural,
+aggregation, restricted-tree, and recursion-ablation implementations. The
+ancestry-aware variant was timed separately with label preparation included.
+Restricted-tree construction and per-target calculation were also timed
+across all requested targets rather than treating preprocessing as free.
+Simpler baselines may remain cheaper. Reference comparisons stated trial
+count and sampling precision, timing one full $N=100{,}000$-trial solve per
+general-DAG scenario and repeating the solve five times on one preselected
+graph per size (forward-edge family, seed 1001, $w=0.5$, initial $B=0.5$),
+while deterministic methods retained the 30-repetition protocol on those same
+graphs. Reference preparation, simulation, and ranking were separated, and
+batching/vectorization choices were reported. A one-pass index and repeated
+probabilistic estimation are not claimed to provide identical fidelity simply
+because they share inputs. A required-input inventory separately lists
+observed and derived quantities, adapter effort, and missingness
+requirements; a smaller core does not imply easy data acquisition.
 
-Higher-fidelity comparison will document the modeled quantities, omitted
-mechanisms, required fields, and workflow costs. A quantitative SWMM speed
-claim will be made only if a separately documented paired benchmark is
-performed with declared scenarios, simulation duration, solver settings,
-hardware, and timing boundaries. A hydraulic simulation and a static
-comparative-index evaluation remain different tasks.
+Higher-fidelity comparison documented the modeled quantities, omitted
+mechanisms, required fields, and workflow costs. No quantitative SWMM speed
+claim is made without a separately documented paired benchmark specifying
+scenarios, simulation duration, solver settings, hardware, and timing
+boundaries. A hydraulic simulation and a static comparative-index evaluation
+remain different tasks.
 
 \subsection{Separate Domain-Case Evaluation}\label{domain-evaluation}
 
-The controlled reference study will be the primary mechanism evaluation.
-The three domain cases will support documented instantiation and assessment
-of evidence limits. Before selecting a primary operational validation case,
-the study will require an independently measured target, compatible DAG and
-entity mapping, adequate outcome coverage, and a mapping frozen before final
-outcome inspection. Software will not be selected automatically because its
-topology is available. If no case meets these conditions, the contribution
-will remain a controlled methodological evaluation with supporting
-instantiations, and practical usefulness will remain unestablished.
+The controlled reference study served as the primary mechanism evaluation,
+while the three domain cases supported documented instantiation and assessment
+of evidence limits. Selecting a confirmatory operational validation case
+(Gate~B) required an independently measured target, compatible DAG and entity
+mapping, adequate outcome coverage, and a mapping frozen before final outcome
+inspection; software was not selected automatically merely because its
+topology was available. Because no domain case satisfied Gate~B, the
+contribution remains a controlled methodological evaluation with supporting
+Gate~A instantiations, and operational usefulness remains unestablished.
 
-For an eligible receiving-state or inspection case, the protocol will specify
-the outcome and time window, candidate population, input provenance,
-development/evaluation separation, matched comparators, and fixed inspection
-budgets before testing. An outcome already used to construct $B$, $S$, or
-$\tau$ will not serve as an independent label. Consequence captured will use
-the selected domain outcome; activation-mass capture from the synthetic
-benchmark will not be relabeled as observed loss. Intervention evaluation
-would require independently assessed avoided consequence and will not be
-inferred from current receiving states.
+For any Gate~B-eligible receiving-state or inspection case, the protocol
+requires specifying the outcome and time window, candidate population, input
+provenance, development/evaluation separation, matched comparators, and fixed
+inspection budgets before testing. An outcome already used to construct $B$,
+$S$, or $\tau$ cannot serve as an independent label. Consequence captured
+uses the selected domain outcome; activation-mass capture from the synthetic
+benchmark is never relabeled as observed loss. Intervention evaluation would
+require independently assessed avoided consequence and is not inferred from
+current receiving states.
 
-The drainage case will evaluate the verified DPWH Bitan-ag--Kolambog DAG
+The drainage case evaluated the verified DPWH Bitan-ag--Kolambog DAG
 (\texttt{drainage\_\allowbreak dpwh\_\allowbreak cdo\_\allowbreak bitanag\_\allowbreak kolambog\_v1},
-Gate~A PASS, Tier-2 controlled injections) for real-world heterogeneous $L/C$
-propagation and shared-ancestry reconvergence at
-\texttt{J\_\allowbreak AGORA\_\allowbreak CONF}, alongside aligned SWMM
-maximum-depth and flooding sensitivity comparisons. Because the June 10, 2025
-DEO flood hotspots fail Gate~B (Section~\ref{domain-parameterization}),
-drainage findings will not be claimed as confirmatory operational flood
-validation. Spearman association, priority-set overlap, and the share of
-positive hydraulic worsening outside the downstream region will be reported;
-negative or low agreement will inform the limits of the graph index rather
-than be converted into evidence of validated utility.
+Gate~A PASS, 67 Tier-2 controlled injections) for heterogeneous $L/C$
+propagation and design-network shared-ancestry reconvergence at
+\texttt{J\_\allowbreak AGORA\_\allowbreak CONF}, alongside the historical
+SWMM maximum-depth and flooding sensitivity comparisons in
+Appendix~\ref{app:preliminary}. Because the June 10, 2025 DEO flood hotspots
+failed Gate~B (Section~\ref{domain-parameterization}), drainage findings are
+never claimed as confirmatory operational flood validation. Spearman
+association, priority-set overlap, and the share of positive hydraulic
+worsening outside the downstream region were reported, with negative or low
+agreement informing the limits of the graph index rather than serving as
+evidence of validated utility.
 
-The software case will report root and network states, root rank, and
+The software case reported root and network states, root rank, and
 ranking agreement across the uniform transmission sweep. Advisory-derived
 disturbance is an input, not an independent incident label. A high root
 state may include shared-path influence, whose contribution is not
 quantified merely by stable ranking.
 
-The observable electrical case will include reruns of the preliminary
-43-scenario configuration: one zero-disturbance reference; four root
-severity levels; disturbance at each of 12 nodes; five load scales; five
-transmission levels; 15 pairs of internal sources; and one all-internal
-case. Node and terminal risk, risk sums, and affected-node counts will
-be reported. The arborescence tests local-plus-incoming aggregation and
-branch coverage, not downstream reconvergence.
+The observable electrical case executed the verified 43-scenario
+configuration: one zero-disturbance reference; four root severity levels;
+disturbance at each of 12 nodes; five load scales; five transmission levels;
+15 pairs of internal sources; and one all-internal case, reporting node and
+terminal risk, risk sums, and affected-node counts. The radial out-tree
+(out-arborescence) tests local-plus-incoming aggregation and branch coverage,
+not downstream reconvergence.
 
 Table~\ref{tab:domain-contingency} consolidates the independent reference
 requirements, eligibility gates, and pre-registered contingency boundaries
@@ -989,9 +1006,9 @@ conclusions remain strictly supported by available evidence.
 \toprule
 Domain / Risk & Input source & Independent outcome target & Eligibility gate & Fallback claim scope \& contingency\\
 \midrule
-Urban Drainage (DPWH Bitan-ag--Kolambog) & DPWH \texttt{FOI-REQ-2026-7383} / UP PLANADES 11-node DAG; Tier-2 $B_i$ & Aligned SWMM depth/flooding changes; 2025 DEO hotspots (\texttt{B01}--\texttt{B16}) ineligible & Gate~A: PASS; Gate~B: FAIL (exploratory only) & Real-data $L/C$ mechanism, \texttt{J\_\allowbreak AGORA\_\allowbreak CONF} reconvergence, and aligned SWMM sensitivity only; no field-flooding validation claim.\\
-Software (\texttt{Express 4.18.2}) & Verified 71-node, 128-edge deps.dev DAG + frozen OSV snapshot & None (OSV severity defines input $B_i$, not an independent incident label) & Gate~A: PASS; Gate~B: N/A & Mapping, $\tau$ sweep, shared-path reconvergence (\texttt{qs}, \texttt{send}), and 12-scenario real-topology stochastic benchmark; no exploit-prediction claim.\\
-Electrical (Caltech SoCal Comp.~2) & Authorized 24-snapshot phasors \& nameplate $C$; 12-node arborescence & Event-aligned switching/outage records (absent in normal-operation data) & Gate~A: PASS; Gate~B: FAIL unless obtained by W8 & 43-scenario measured-$L/C$ mechanism and branch-coverage study; no operational fault-prediction claim without pre-frozen event labels.\\
+Urban Drainage (DPWH Bitan-ag--Kolambog) & DPWH \texttt{FOI-REQ-2026-7383} / UP PLANADES 11-node DAG; Tier-2 $B_i$ & Aligned SWMM depth/flooding changes (no runnable \texttt{.inp} in FOI); 2025 DEO hotspots (\texttt{B01}--\texttt{B16}) ineligible & Gate~A: PASS; Gate~B: FAIL (exploratory only) & Design-network $L/C$ mechanism, \texttt{J\_\allowbreak AGORA\_\allowbreak CONF} reconvergence, and historical SWMM sensitivity only; no field-flooding validation claim.\\
+Software (\texttt{Express 4.18.2}) & Verified 71-node, 128-edge deps.dev DAG + frozen OSV snapshot & None (OSV severity defines input $B_i$, not an independent incident label) & Gate~A: PASS; Gate~B: FAIL (N/A: inputs only) & Mapping, $\tau$ sweep, shared-path reconvergence (\texttt{qs}, \texttt{send}), and 12-scenario real-topology stochastic benchmark; no exploit-prediction claim.\\
+Electrical (Caltech SoCal Comp.~2) & Authorized 24-snapshot phasors \& nameplate $C$; 12-node radial out-tree & Event-aligned switching/outage records (absent in normal-operation data) & Gate~A: PASS; Gate~B: FAIL & 43-scenario measured-$L/C$ mechanism and branch-coverage study; no operational fault-prediction claim without pre-frozen event labels.\\
 Cyclic / Looped input & Any graph with directed cycle or pressurized backwater & N/A (violates Eq.~3-1) & Fail-closed DAG validator & Reject with diagnostic error; never silently delete edges. Require documented acyclic sub-catchment extraction or defer to future iterative/SCC extension.\\
 High reconvergence / distortion & Reconvergent DAGs with wide $W_j=R_j-M_j$ or rank reversals & Exact $\pi_j$ or batched MC reference & Empirical bound \& reversal audit & Report unfavorable regimes transparently alongside Two-Stage Screening band $|U_k^{(2)}|$; allocate targeted MC only to uncertified band.\\
 Unresolved MC / score ties & Rare tails or gaps below $h$ (Eq.~3-11) or $10^{-12}$ tolerance & 48 preselected $N=10^6$ audits + Hoeffding intervals & Interval intersection \& tie policy & Report unresolved differences explicitly; never claim advantage below $h$; average boundary ties across 100 seed-140 permutations.\\
@@ -999,144 +1016,128 @@ Unresolved MC / score ties & Rare tails or gaps below $h$ (Eq.~3-11) or $10^{-12
 \end{tabularx}
 \end{table}
 
-Cross-case synthesis will examine defensible mappings, DAG eligibility,
+Cross-case synthesis examined defensible mappings, DAG eligibility,
 core-rule consistency, computational requirements, and evidence limits.
-Domain scores, correlations, and physical outcomes will not be pooled
+Domain scores, correlations, and physical outcomes were never pooled
 as interchangeable performance measures. A common equation does not
 establish common calibration.
 
 \subsection{Prototype Functional Verification}\label{prototype-verification}
 
-Functional verification will compare the recorded prototype revision with
+Functional verification compared the recorded prototype revision with
 the versioned engine on the N1--N5 fixtures, valid imports, and malformed
-inputs. Checks will cover reference states within declared tolerance, trace coverage
-and deterministic values, receiving-state reconstruction, and controlled
-rejection of invalid graphs or non-finite numeric inputs.
+inputs. Checks covered reference states within declared tolerance, trace
+coverage and deterministic values, receiving-state reconstruction, and
+controlled rejection of invalid graphs or non-finite numeric inputs.
 
-Replay checks will assess predecessor-settlement order, concurrent
+Replay checks assessed predecessor-settlement order, concurrent
 branches, input non-mutation, agreement of settled readouts with returned
 quantities, and invariance of numerical results across display modes.
-Automated and manual browser checks will inspect the supported controls and
-graph layout. The detailed checklist and evidence-recording requirements
-appear in Appendix
-\hyperref[app:prototype-contract]{E}. These
-checks will establish functional consistency in the tested configuration; they
-will not establish usability, operational utility, or deployment readiness.
+Automated and browser checks inspected the supported controls and
+graph layout (76/76 automated checks passing; Section~4.1). The detailed
+contract and verification scope appear in Appendix
+\hyperref[app:prototype-contract]{E}. These checks established functional
+consistency in the tested configuration; they do not establish usability,
+operational utility, or deployment readiness.
 
 \subsection{Analysis, Evidence Synthesis, and Reproducibility}
 \label{analysis-reproducibility}
 
 \subsubsection{Metrics and Numerical Reporting}
 
-Paired scenario differences will be reported at node and network level.
-Spearman correlation will use average ranks for tied standing; a constant
-rank vector will be reported as undefined rather than assigned a favorable
-correlation. Numerical tie grouping will use a declared absolute tolerance
-of $10^{-12}$, with each descending group's highest score as its anchor.
+Paired scenario differences were reported at node and network level.
+Spearman correlation used average ranks for tied standing, with constant
+rank vectors reported as undefined rather than assigned a favorable
+correlation. Numerical tie grouping used a declared absolute tolerance
+of $10^{-12}$, anchored on each descending group's highest score.
 
-Top-$k$ sets will use the nominal cutoff
-$k=\min(3,|V|)$ or $k=\max(1,\lceil0.20|V|\rceil)$, depending on the
-declared metric. All scores within the numerical tolerance of the cutoff
-score will be included. The resulting set can exceed nominal $k$.
-Jaccard similarity will be
-$J(A,B)=|A\cap B|/|A\cup B|$.
-Top-three and top-20\% measures will be labeled separately.
-These descriptive overlap conventions will be applied consistently to
-planned runs and will not be retroactively attributed to every historical
-table. Fixed-budget reference evaluation will instead select exactly $k$
-nodes using the shared, outcome-independent tie permutations in
-Section~\ref{reference-metrics}. Expanded cutoff sets will not be used to
+Descriptive top-$k$ sets used the nominal cutoff
+$k=\min(3,|V|)$ or $k=\max(1,\lceil0.20|V|\rceil)$ depending on the
+declared metric, including all scores within tolerance of the cutoff
+score (so the resulting set can exceed nominal $k$). Jaccard similarity is
+$J(A,B)=|A\cap B|/|A\cup B|$, with top-three and top-20\% measures labeled
+separately. These descriptive overlap conventions were applied consistently
+to v2.0.0 runs and are not retroactively attributed to historical Appendix~D
+tables. Fixed-budget reference evaluation instead selected exactly $k$ nodes
+using the shared, outcome-independent tie permutations in
+Section~\ref{reference-metrics}; expanded cutoff sets were never used to
 claim an advantage at a fixed inspection budget.
 
-Boundary and analytical tests will assess formal correctness. Comparator
-differences without a reference will assess added information dependence;
-reference-based errors and selection metrics will assess accuracy under the
-specified stochastic process. Resource measures will assess cost and domain
-analyses will support only their declared case-specific claims. Output disagreement alone will not establish
-better prioritization.
+Boundary and analytical tests assessed formal correctness. Comparator
+differences without a reference assessed added information dependence;
+reference-based errors and selection metrics assessed accuracy under the
+specified stochastic process. Resource measures assessed cost, and domain
+analyses support only their declared case-specific claims. Output
+disagreement alone does not establish better prioritization.
 
 \subsubsection{Provenance and Acquisition Contingencies}
 
-The record will include input hashes, source versions, engine revision,
-scenario settings, random seeds, trial counts, environment, and output
-files. Reconstructed N1--N5 fixtures will be identified separately from
-the earlier fixture inputs and will be versioned for reproducible reruns.
-The original Express node and edge CSVs are available and match the
-SHA-256 hashes in the historical output manifest. The software topology
-and electrical measured loading will remain real-data inputs despite
-the preliminary status of their experiments; input verification does
+The reproducibility record includes input hashes, source versions, engine
+revision, scenario settings, random seeds, trial counts, environment, and
+output files. Reconstructed N1--N5 fixtures are identified separately from
+the earlier fixture inputs and were versioned for reproducible reruns.
+The original Express node and edge CSVs match the SHA-256 hashes in the
+historical output manifest. The software topology and electrical measured
+loading serve as verified real-data inputs, while input verification does
 not establish independent operational validation.
 
-The generated-DAG benchmark will use seeds 41--45 for development and
-1001--1020 for evaluation after the simulator, diagnostic, metrics, exclusions,
-and reporting protocol are frozen. The precision-audit subset will also be fixed.
-Development and evaluation summaries will
-be reported separately. The analytically specified branch examples will be
-mechanism controls, not unseen confirmatory discoveries. Any amendment after
-evaluation outcomes are inspected will be recorded and will require new
-unused cases for a further confirmatory claim.
+The generated-DAG benchmark used seeds 41--45 for development and
+1001--1020 for held-out evaluation after the simulator, diagnostic, metrics,
+exclusions, and reporting protocol were frozen under
+\texttt{v2.0.0-protocol-freeze}, with the 48-scenario precision-audit subset
+also pre-fixed. Development and evaluation summaries were reported separately,
+and the analytically specified branch examples served as mechanism controls
+rather than unseen confirmatory discoveries. Any post-evaluation amendment
+would be logged and would require new unused cases for any further
+confirmatory claim.
 
-Previously examined scenarios will remain exploratory. Any new
-confirmatory evaluation will specify its criteria and independent data
-before inspecting outcomes. If suitable agency records or event-aligned
-electrical evidence are unavailable at the acquisition checkpoint, the
-study will report that limitation and review the permitted scope with the
-adviser. Missing field records will not be replaced with invented
-operational observations.
+Previously examined scenarios remained exploratory
+(Appendix~\ref{app:preliminary}), and any future confirmatory evaluation must
+specify its criteria and independent data before inspecting outcomes. Because
+aligned agency flood-control and event-aligned electrical outcome records
+were unavailable at data review, the study reported Gate~B FAIL transparently
+and never replaced missing field records with invented operational observations.
 
 \paragraph{Reproducibility and One-Command Replication Contract.}
-Before any held-out evaluation scenario (seeds 1001--1020) is executed, the
+Before any held-out evaluation scenario (seeds 1001--1020) was executed, the
 frozen specification, core engine, benchmark harness, and scenario/seed
-configuration will be locked in version control under Git release tag
-\texttt{v2.0.0-protocol-freeze} together with a pinned Python dependency
-lockfile and an immutable seed manifest (covering development seeds 41--45,
-held-out seeds 1001--1020, robustness seed 41, and tie-permutation seed 140).
-A single deterministic command
-(\texttt{scripts/generate\_\allowbreak paper\_\allowbreak outputs.py}) will
-rebuild all thesis and publication tables and figures directly from the
-frozen result directory and emit a cryptographic
-\texttt{paper\_\allowbreak outputs\_\allowbreak manifest.json} containing
-SHA-256 digests for every input snapshot, script revision, and generated
-output artifact (recording external source-archive hashes for protected DPWH
-and Caltech payloads without redistributing restricted raw files). To verify
-end-to-end reproducibility prior to manuscript finalization, an independent
-team verifier (\texttt{DJA}) will execute the frozen one-command pipeline
-inside a clean virtual environment and confirm bitwise SHA-256 parity against
-\texttt{paper\_\allowbreak outputs\_\allowbreak manifest.json}; any hash
-discrepancy will trigger a logged defect audit before results are reported.
+configuration were locked in version control under versioned Git release tag
+\texttt{v2.0.0-protocol-freeze} (commit \texttt{0b986e4}, 35/35 tracked files)
+together with a pinned Python dependency lockfile
+(\texttt{requirements-lock-v2.0.0.txt}) and a frozen seed manifest (development
+seeds 41--45, held-out seeds 1001--1020, robustness seed 41, and
+tie-permutation seed 140). A single deterministic command
+(\texttt{scripts/generate\_\allowbreak paper\_\allowbreak outputs.py})
+rebuilds all thesis and publication tables and figures directly from the
+frozen result directory and emits cryptographic SHA-256 manifests (recording
+external source-archive hashes for protected DPWH and Caltech payloads
+without redistributing restricted raw files). Because line-ending
+normalization between Windows CRLF and Git LF exports can alter raw text-file
+hashes on ZIP downloads, clean replication uses \texttt{git clone} with the
+repository \texttt{.gitattributes} rules and EOL-aware text hash verification.
+Independent clean-environment replication verification is assigned to team
+verifier \texttt{DJA} (Chapter~6, Recommendation~6), with any hash discrepancy
+triggering a logged defect audit.
 
 \subsection{Timeline of the Study}\label{study-timeline}
 
-Figure~\ref{fig:timeline} gives a provisional calendar for completing the
-revised proposal and its planned evaluation, complementing the
-module-by-module software implementation and ownership plan in
-Table~\ref{tab:implementation-plan}. The model formulation,
-prototype, and exploratory experiments already exist; the opening activity
-identifies work completed before W1 without assigning its original duration.
-Their record will be consolidated during proposal revision.
-Literature review, proposal revision, and data follow-up will continue while
-the team prepares for the proposal presentation and addresses adviser comments.
-
-The subsequent phases will finalize the specification and engine, validate
-the exact and Monte Carlo references, implement comparators, and freeze the
-protocol before held-out evaluation. The W8 data checkpoint will review
-available domain evidence, mapping completeness, and eligibility of the
-verified Express snapshot for the planned benchmark. A
-computational pilot during reference development will assess whether the
-prospective scenario inventory is feasible. Any reduction will be documented
-and frozen before evaluation outcomes, as specified in
-Section~\ref{dependence-controls}. Mechanism comparisons will be followed by
-cost and separate domain analyses; prototype checks and writing will overlap
-these phases. Adviser review and revision buffers will precede and follow the
-final defense. New evaluation-stage protocol changes will require unused
-cases under Section~\ref{analysis-reproducibility}.
-
-The 24-week duration remains a planning placeholder. If W1 begins on
-October 12, 2026, W24 ends on March 28, 2027, and the W8 checkpoint falls
-at the start of the week of November 30, 2026. Defense, submission, and event
-dates will be confirmed separately. Conditional dissemination may extend
-beyond the core period; its dashed tail is not an additional committed
-research phase. Data unavailability will narrow the supported domain claims
-rather than block the independently specified controlled benchmark.
+Figure~\ref{fig:timeline} summarizes the study execution chronology,
+complementing the module-by-module implementation and verification matrix in
+Table~\ref{tab:implementation-plan}. Following early formulation, prototype
+scaffolding, and exploratory experiments (Appendix~\ref{app:preliminary}),
+the team completed literature synthesis, proposal defense and revisions,
+DPWH/Caltech/Express data acquisition and Gate~A/Gate~B eligibility review,
+engine finalization, exact and bit-packed Monte Carlo verification, and the
+54-configuration development compute pilot. Because the compute pilot
+established full-inventory feasibility without reduction, the complete
+specification and benchmark harness were locked under
+\texttt{v2.0.0-protocol-freeze} (November 27, 2026) prior to executing the
+held-out uniform, heterogeneous, scalability, and real-domain evaluations
+(\texttt{v2.0.0-heldout-eval}, November 28, 2026). Prototype verification,
+final manuscript drafting, and dual publication preparation overlapped with
+adviser review prior to final defense and archival submission. Any post-freeze
+protocol amendment would require unused evaluation cases under
+Section~\ref{analysis-reproducibility}, and the absence of Gate~B field
+outcomes narrowed domain claims rather than blocking the controlled benchmark.
 
 \input{figures/fig_study_timeline}

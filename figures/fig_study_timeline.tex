@@ -1,11 +1,12 @@
-% Provisional calendar; coordinates are fractional months from 1 October 2026.
+% Study execution timeline; coordinates reflect completed and final defense milestones.
 % Navy/gray palette follows the manuscript's model and architecture figures.
 \begin{figure}[H]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
   x=1.2cm, y=0.5cm, font=\normalfont\footnotesize,
-  planned/.style={fill=gblight,draw=gbnavy,line width=0.5pt},
+  completed/.style={fill=gblight,draw=gbnavy,line width=0.5pt},
+  finalstage/.style={fill=white,draw=gbnavy,line width=0.6pt},
   record/.style={fill=black!8,draw=gbgray,line width=0.5pt},
   conditional/.style={fill=white,draw=gbnavy,dashed,line width=0.5pt},
   grid/.style={draw=black!20,line width=0.3pt},
@@ -25,47 +26,46 @@
   \node at (\m+0.5,1.15) {\n};}
 
 \gbar{0}{0}{0.355}{record}{Preliminary work (before W1)}
-\gbar{1}{0.355}{0.806}{planned}{Revise proposal draft}
-\gbar{2}{0.355}{2.194}{planned}{Literature and specification review}
-\gbar{3}{0.806}{1.033}{planned}{Proposal presentation}
-\gbar{4}{1.033}{1.500}{planned}{Proposal revisions and scope}
-\gbar{5}{0.355}{2.194}{planned}{Data follow-up and mappings (W8 check)}
-\gbar{6}{1.500}{2.194}{planned}{Finalize model and engine}
-\gbar{7}{2.194}{2.645}{planned}{Reference/comparators; protocol freeze}
-\gbar{8}{2.645}{3.323}{planned}{Held-out comparisons and dependence}
-\gbar{9}{3.323}{3.774}{planned}{Cost and separate domain analyses}
-\gbar{10}{1.500}{4.000}{planned}{Prototype checks (supporting)}
-\gbar{11}{3.774}{4.500}{planned}{Findings and final writing}
-\gbar{12}{4.500}{5.000}{planned}{Adviser review and revision}
-\gbar{13}{5.000}{5.226}{planned}{Final defense}
-\gbar{14}{5.226}{5.677}{planned}{Defense revisions and submission}
-\gbar{15}{5.677}{5.903}{planned}{Dissemination (conditional)}
-\draw[conditional] (5.903,-15-0.28) rectangle (6.500,-15+0.28);
+\gbar{1}{0.355}{0.806}{completed}{Revise proposal draft}
+\gbar{2}{0.355}{1.850}{completed}{Literature and specification review}
+\gbar{3}{0.806}{1.033}{completed}{Proposal presentation}
+\gbar{4}{1.033}{1.500}{completed}{Proposal revisions and scope}
+\gbar{5}{0.355}{1.850}{completed}{Data acquisition and Gate A/B review}
+\gbar{6}{1.500}{1.880}{completed}{Finalize model and CSR engine}
+\gbar{7}{1.550}{1.900}{completed}{Reference/comparators; v2.0.0 freeze}
+\gbar{8}{1.900}{2.150}{completed}{Held-out comparisons and dependence}
+\gbar{9}{1.900}{2.300}{completed}{Cost and separate domain analyses}
+\gbar{10}{1.500}{2.600}{completed}{Prototype verification (76/76 checks)}
+\gbar{11}{2.000}{2.750}{completed}{Final manuscript \& Paper 1 revisions}
+\gbar{12}{2.750}{3.500}{finalstage}{Adviser review and final checks}
+\gbar{13}{3.500}{4.000}{finalstage}{Final defense}
+\gbar{14}{4.000}{4.500}{finalstage}{Defense revisions and archival submission}
+\gbar{15}{4.500}{5.500}{conditional}{Journal submission and dissemination}
 
-% W8 begins 30 November; protocol freeze precedes held-out outcomes.
-\node[checkpoint] at (1.967,-5) {};
-\node[checkpoint] at (2.645,-7) {};
-% W1 begins 12 October; the 24-week core ends 28 March inclusive.
+% Protocol freeze (v2.0.0, 27 Nov 2026) preceded held-out evaluation (28 Nov 2026).
+\node[checkpoint] at (1.850,-5) {};
+\node[checkpoint] at (1.900,-7) {};
 \draw[draw=gbgray,densely dotted,line width=0.5pt] (0.355,0.6) -- (0.355,-15.6);
-\draw[draw=gbgray,densely dashed,line width=0.5pt] (5.903,0.6) -- (5.903,-15.6);
+\draw[draw=gbgray,densely dashed,line width=0.5pt] (4.500,0.6) -- (4.500,-15.6);
 
 \node[anchor=west] at (-3.3,-16.5) {%
   \tikz[baseline=-0.5ex]{\draw[record] (0,0) rectangle (0.24,0.16);}
-  \,Prior work (schematic)\qquad
-  \tikz[baseline=-0.5ex]{\draw[planned] (0,0) rectangle (0.24,0.16);}
-  \,Planned activity};
+  \,Prior exploratory work\qquad
+  \tikz[baseline=-0.5ex]{\draw[completed] (0,0) rectangle (0.24,0.16);}
+  \,Executed study activity};
 \node[anchor=west] at (-3.3,-17.3) {%
+  \tikz[baseline=-0.5ex]{\draw[finalstage] (0,0) rectangle (0.24,0.16);}
+  \,Final-defense milestone\qquad
   \tikz[baseline=-0.5ex]{\draw[conditional] (0,0) rectangle (0.24,0.16);}
-  \,Conditional extension\qquad
+  \,Post-defense dissemination\qquad
   \tikz[baseline=-0.5ex]{\node[checkpoint] at (0.1,0.08) {};}
   \,Checkpoint};
 \end{tikzpicture}%
 }
-\caption{Provisional schedule. The dotted and dashed boundaries mark the
-start and end of the placeholder 24-week core (October 12, 2026--March 28,
-2027). Diamonds mark the W8 data review and protocol freeze; the dashed bar
-shows conditional dissemination beyond the core. Presentation, defense,
-submission, and event dates remain subject to confirmation. The prior-work
-bar does not specify the original completion dates or duration.}
+\caption{Study execution timeline. Diamonds mark the data-eligibility review
+and the \texttt{v2.0.0-protocol-freeze} checkpoint (November 27, 2026)
+preceding held-out evaluation (November 28, 2026); the dashed bar denotes
+post-defense journal dissemination. Final defense and archival submission
+dates follow institutional scheduling.}
 \label{fig:timeline}
 \end{figure}

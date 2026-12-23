@@ -1,12 +1,12 @@
 \subsubsection{Separately Defined Stochastic Reference}
 \label{stochastic-reference}
 
-The principal controlled evaluation will examine receiving-state accuracy
-under a specified stochastic process, alongside the index-behavior analysis.
-This reference will adopt Independent Cascade's conditional edge-transmission
-mechanism and live-edge interpretation \citep{kempe2003}. The study will add
+The principal controlled evaluation examined receiving-state accuracy
+under a specified stochastic process alongside the index-behavior analysis.
+This reference adopts Independent Cascade's conditional edge-transmission
+mechanism and live-edge interpretation \citep{kempe2003}, adding
 independently sampled initial activations at all nodes. For this benchmark only,
-the supplied numbers $B_j$ and $w_{ij}=S_{ij}\tau_{ij}$ will parameterize
+the supplied numbers $B_j$ and $w_{ij}=S_{ij}\tau_{ij}$ parameterize
 independent Bernoulli variables:
 \[
 Z_j\sim\operatorname{Bernoulli}(B_j),\qquad
@@ -14,36 +14,36 @@ E_{ij}\sim\operatorname{Bernoulli}(w_{ij}),\qquad
 X_j=Z_j\lor\bigvee_{i\in P(j)}(X_i\land E_{ij}).
 \eqtag{3-10}
 \]
-All primitive $Z$ and $E$ variables will be mutually independent; derived
-node activations need not be independent. The Boolean recursion will be
-evaluated in topological order. A trial will draw each primitive once and
-reuse its value wherever its consequences recur. The reference output will
-be $\pi_j=\Pr(X_j=1)$, not expected spread obtained by selecting $j$ as a seed.
+All primitive $Z$ and $E$ variables are mutually independent; derived
+node activations need not be independent. The Boolean recursion is
+evaluated in topological order. Each trial draws each primitive once and
+reuses its value wherever its consequences recur. The reference output is
+$\pi_j=\Pr(X_j=1)$, not expected spread obtained by selecting $j$ as a seed.
 
-Conditional transmission will use $w_{ij}$, not $Q_{ij}=w_{ij}R_i$.
+Conditional transmission uses $w_{ij}$, not $Q_{ij}=w_{ij}R_i$.
 Sampling the upstream activation and then using $Q_{ij}$ would incorporate
-the upstream marginal twice. GBBRPM will retain its deterministic index
-definition. Differences $R_j-\pi_j$ will be called approximation errors only
-within this explicitly probabilistic benchmark. Agreement will not calibrate
+the upstream marginal twice. GBBRPM retains its deterministic index
+definition. Differences $R_j-\pi_j$ are called approximation errors only
+within this explicitly probabilistic benchmark. Agreement does not calibrate
 the domain adapters or establish real-world failure, exploitation, or
 inspection utility.
 
 For small fixtures with at most 16 non-degenerate primitive variables,
-the exact solver will enumerate their binary configurations, evaluate the
-Boolean recursion, and sum configuration probabilities for each activated
-node. Probabilities of zero or one will be fixed, not enumerated. The solver
-will check total probability mass and chain, isolated-node, independent-
-convergence, and diamond identities before larger runs proceed. On graphs
+the exact solver enumerates their binary configurations, evaluates the
+Boolean recursion, and sums configuration probabilities for each activated
+node. Probabilities of zero or one are fixed rather than enumerated. The solver
+verified total probability mass and chain, isolated-node, independent-
+convergence, and diamond identities before larger runs proceeded. On graphs
 whose incoming activation events have disjoint primitive ancestry, the
-complement-product recursion will agree with this reference by independence
-and induction. The study will state that sufficient condition explicitly;
-structural overlap will not be assumed to make it necessary.
+complement-product recursion agrees with this reference by independence
+and induction. The study states that sufficient condition explicitly;
+structural overlap is not assumed to make it necessary.
 
-For larger graphs, the Monte Carlo solver will estimate
-$\widehat\pi_j=N^{-1}\sum_{t=1}^{N}X_j^{(t)}$ from $N=100{,}000$
-independent trials in memory-bounded batches. A predeclared seed will be
-stored per graph and scenario. Sampling uncertainty will be reported using
-simultaneous Hoeffding intervals \citep{hoeffding1963} $[\widehat\pi_j-h,\widehat\pi_j+h]$
+For larger graphs, the Monte Carlo solver estimated
+$\widehat{\pi}_j=N^{-1}\sum_{t=1}^{N}X_j^{(t)}$ from $N=100{,}000$
+independent trials in memory-bounded batches. A predeclared seed was
+stored per graph and scenario. Sampling uncertainty is reported using
+simultaneous Hoeffding intervals \citep{hoeffding1963} $[\widehat{\pi}_j-h,\widehat{\pi}_j+h]$
 clipped to $[0,1]$, where a two-sided concentration bound and a union bound over nodes give
 \[
 h=\sqrt{\frac{\log(2|V|/0.05)}{2N}}.
@@ -52,9 +52,9 @@ h=\sqrt{\frac{\log(2|V|/0.05)}{2N}}.
 This conservative concentration bound applies to the sampling estimator
 across nodes in one scenario; it is not an error bound for GBBRPM or a
 simultaneous guarantee across every experiment. To make the full
-prospective scenario inventory computationally tractable without altering
-the stochastic model, batched Monte Carlo sampling of Equation~(3-10) will
-be implemented via a Numba-compiled, vectorized \texttt{uint64} bit-packed
+scenario inventory computationally tractable without altering
+the stochastic model, batched Monte Carlo sampling of Equation~(3-10) was
+implemented via a Numba-compiled, vectorized \texttt{uint64} bit-packed
 topological bitwise-propagation kernel over compressed sparse row (CSR)
 predecessor integer arrays. Each 64-bit register instruction advances 64
 independent i.i.d.\ Bernoulli trial trajectories in parallel across
@@ -63,30 +63,33 @@ predeclared per-scenario seeds. Because bitwise register packing is an
 exact algebraic equivalent of scalar trial-by-trial Boolean evaluation, it
 preserves exact i.i.d.\ Bernoulli draws and full validity of the Hoeffding
 intervals in Equation~(3-11), while reducing execution time for the full
-benchmark workload (approximately $88.7\times10^9$ edge-trial checks) from
-days to minutes. Before production runs, the exact enumeration solver will be verified
+benchmark workload ($78.78\times10^9$ primary edge-trial checks across
+uniform, heterogeneous, and \texttt{Express} runs, plus $10.08\times10^9$
+for the 48 million-trial precision audits, totaling $88.86\times10^9$
+combined edge-trial checks) from
+days to minutes. Before production runs, the exact enumeration solver was verified
 against Equation~(3-15) closed forms to $<10^{-12}$, and the vectorized
-bit-packed Monte Carlo kernel will be verified for exact parity ($<10^{-12}$)
+bit-packed Monte Carlo kernel was verified for exact parity ($<10^{-12}$)
 against a scalar trial-by-trial reference on shared primitive draws as well
 as coverage against exact enumeration ($\le16$ non-degenerate primitives)
 and Equation~(3-15) within the Hoeffding intervals of Equation~(3-11). Validation discrepancies and
-interval coverage will be recorded, not silently removed. Graphs sharing
-primitive draws will share the same reference for all deterministic methods.
+interval coverage were recorded rather than silently removed. Graphs sharing
+primitive draws shared the same reference across all deterministic methods.
 
 \input{chapters/benchmark_bound}
 
 \subsubsection{Matched Dependence Controls and Graph Inventory}
 \label{dependence-controls}
 
-The first experiment will separate uncertain common origins from independent
-origins on a fixed graph. A root $a$ will connect with weight one to $m$
-branch-start nodes $s_1,\ldots,s_m$. Each branch start will connect to a
+The first experiment separated uncertain common origins from independent
+origins on a fixed graph. A root $a$ connects with weight one to $m$
+branch-start nodes $s_1,\ldots,s_m$. Each branch start connects to a
 common receiver $d$ through an edge-disjoint path of $\ell$ edges, all with
-weight $p$. Intermediate local disturbances and $B_d$ will be zero. In the
-shared-origin condition, $B_a=b$ and all branch-start local terms will be
+weight $p$. Intermediate local disturbances and $B_d$ are zero. In the
+shared-origin condition, $B_a=b$ and all branch-start local terms are
 zero. In the independent-origin condition, $B_a=0$ and every $B_{s_r}=b$.
-The graph, weights, and branch-start activation marginals will match; only
-the joint source construction will change. Both conditions will include
+The graph, weights, and branch-start activation marginals match; only
+the joint source construction changes. Both conditions include
 the inactive root in their node inventory.
 
 For $u=p^\ell$, this constructed family has exact receiver references
@@ -95,23 +98,23 @@ For $u=p^\ell$, this constructed family has exact receiver references
 \pi_d^{\mathrm{independent}}=1-(1-bu)^m.
 \eqtag{3-15}
 \]
-GBBRPM will give $1-(1-bu)^m$ in both conditions. This identity will provide
+GBBRPM yields $1-(1-bu)^m$ in both conditions. This identity provides
 an analytical benchmark, not a claim of a newly invented dependence theory.
 For two branches, the shared-origin discrepancy is $b(1-b)u^2$.
 Thus shared ancestry alone does not force discrepancy: $b=1$ gives
 agreement in this family. With $b=0.5$ and $u=1$, the reference is $0.5$
 and GBBRPM is $0.75$. With $b=1$ and $u=0.25$, both are $0.4375$;
 retaining only the strongest branch gives $0.25$. These algebraic controls
-will prevent strongest-path pruning from being assumed correct in advance.
+prevent strongest-path pruning from being assumed correct in advance.
 To examine shared-source dependence systematically across analytical,
 algorithmic, and physical settings, these 560 matched shared-versus-independent
-branch controls are paired directly with the prospective ancestry-label
+branch controls are paired directly with the ancestry-label
 propagation and connected-component overlap diagnostic in
-Section~\ref{behavioral-evaluation} (restricted to positive-contribution
+Section~\ref{ancestry-diagnostic} (restricted to positive-contribution
 edges $Q_{ij}>0$) and linked to concrete real-world reconvergence
 structures: the verified DPWH Bitan-ag--Kolambog urban drainage DAG in
 Section~\ref{domain-parameterization} \citep{dpwh2026foi,upplanades2016},
-which exhibits a physical shared-ancestry reconvergence diamond splitting at
+which exhibits a design-network shared-ancestry reconvergence diamond splitting at
 \texttt{J\_\allowbreak AGORA\_\allowbreak SPLIT} across the main channel
 (\texttt{BCI-1B\_\allowbreak POST} $\to$ \texttt{BCI-1A\_\allowbreak UP})
 and box-culvert diversion (\texttt{BDC-1}) before reconverging at the Agora
@@ -121,7 +124,7 @@ dependency paths in the Express~4.18.2 software graph.
 
 \begin{table}[H]
 \centering
-\caption{Planned reference-benchmark inventory, separate from historical runs.}
+\caption{Frozen \texttt{v2.0.0} reference-benchmark inventory, separate from historical runs.}
 \label{tab:reference-inventory}
 \small
 \begin{tabularx}{\textwidth}{@{}L L r@{}}
@@ -131,7 +134,7 @@ Family & Fixed protocol & Scenarios\\
 Matched branch family & Four branch counts, two path lengths, seven
 edge weights, five source probabilities, and two origin conditions & 560\\
 Generated DAGs & Three families, four sizes, 25 graph seeds, six weights,
-and two initial-activation settings & 3600\\
+and two initial-activation settings & 3,600\\
 Heterogeneous-weight subset & Three families, four sizes, one development
 and five evaluation seeds, one weight assignment, and two initial settings & 144\\
 Express topology & One verified snapshot, six weights, and two controlled
@@ -140,75 +143,75 @@ initial-activation settings & 12\\
 \end{tabularx}
 \end{table}
 
-The branch-family grid will use $m\in\{1,2,4,8\}$,
+The branch-family grid used $m\in\{1,2,4,8\}$,
 $\ell\in\{2,4\}$, $p\in\{0.05,0.10,0.20,0.25,0.50,0.75,1\}$,
 and $b\in\{0.10,0.25,0.50,0.75,1\}$, under both origin conditions.
-The closed form will supply exact receiver references at every size,
-including rare-event regimes; the 16-variable enumeration cap will remain
+The closed form supplied exact receiver references at every size,
+including rare-event regimes; the 16-variable enumeration cap remained
 an implementation-validation choice rather than the limit of exact evidence.
-Conditioning or decision-diagram solvers will be optional future tooling,
+Conditioning or decision-diagram solvers remain optional future tooling,
 not required to establish these references.
 
-The generated-DAG stage will use $|V|\in\{20,50,100,250\}$ and three
-explicit constructions. Each will have $2|V|$ unique edges and a recorded
+The generated-DAG stage used $|V|\in\{20,50,100,250\}$ and three
+explicit constructions. Each has $2|V|$ unique edges and a recorded
 topological ordering:
 \begin{enumerate}[label=\alph*.,leftmargin=*]
-\item A forward-edge family will sample edges uniformly from all ordered
+\item A forward-edge family sampled edges uniformly from all ordered
 pairs consistent with a seeded random node ordering.
-\item A layered family will distribute nodes as evenly as possible over
-$\lceil\sqrt{|V|}\rceil$ ordered layers, randomize order within each layer,
-and sample edges uniformly between adjacent layers. The available-pair
-count will be checked before sampling; no hidden generator fallback will
-replace an infeasible configuration. Under front-loaded even layer
-allocation, all four planned sizes satisfy feasibility for $2|V|$
+\item A layered family distributed nodes as evenly as possible over
+$\lceil\sqrt{|V|}\rceil$ ordered layers, randomized order within each layer,
+and sampled edges uniformly between adjacent layers. The available-pair
+count was checked before sampling; no hidden generator fallback
+replaced an infeasible configuration. Under front-loaded even layer
+allocation, all four benchmark sizes satisfy feasibility for $2|V|$
 adjacent-layer edges: $|V|=20$ (5 layers of 4) yields $64\ge40$ available
 pairs ($62.5\%$ adjacent-layer density); $|V|=50$ (8 layers of sizes
 $7,7,6,6,6,6,6,6$) yields $271\ge100$ pairs ($36.9\%$ density); $|V|=100$
 (10 layers of 10) yields $900\ge200$ pairs ($22.2\%$ density); and
 $|V|=250$ (16 layers: ten of 16 and six of 15) yields $3{,}669\ge500$ pairs
 ($13.6\%$ density; exceeding $3{,}600$ under any balanced partition).
-\item A preferential-attachment DAG will start with all ten forward edges
-among five ordered nodes. Each later node will choose two distinct earlier
+\item A preferential-attachment DAG started with all ten forward edges
+among five ordered nodes. Each later node chose two distinct earlier
 predecessors without replacement, proportional to their current total degree
-plus one, and receive edges from them. This supplies exactly $2|V|$ edges.
-The construction will be called preferential attachment; a scale-free degree
-law will not be asserted without evidence.
+plus one, and received edges from them. This supplies exactly $2|V|$ edges.
+The construction is called preferential attachment; a scale-free degree
+law is not asserted without evidence.
 \end{enumerate}
 
-Per family and size, seeds 41--45 will supply five development graphs and
-1001--1020 will supply 20 evaluation graphs, yielding 300 distinct topologies.
-Each topology will retain its edges under
+Per family and size, seeds 41--45 supplied five development graphs and
+1001--1020 supplied 20 evaluation graphs, yielding 300 distinct topologies.
+Each topology retained its edges under
 $w\in\{0.05,0.10,0.20,0.25,0.50,0.75\}$. The first
-$\lceil0.10|V|\rceil$ nodes in its ordering will receive either $B=0.5$
-or $B=1$; other local terms will be zero. These changes will create 3600
-scenarios, of which 720 are development and 2880 are evaluation scenarios.
+$\lceil0.10|V|\rceil$ nodes in its ordering received either $B=0.5$
+or $B=1$; other local terms were zero. These conditions created 3,600
+scenarios, of which 720 were development and 2,880 were evaluation scenarios.
 A local-origin node need not have in-degree zero. The controlled uniform
-weights will isolate topology, dependence, and attenuation; heterogeneous
-N1--N5 inputs will remain a separate information-construction comparison.
+weights isolated topology, dependence, and attenuation; heterogeneous
+N1--N5 inputs remained a separate information-construction comparison.
 
-A secondary heterogeneous-weight benchmark will use the same three families
+A secondary heterogeneous-weight benchmark used the same three families
 and four sizes, development seed 41 and evaluation seeds 1001--1005, and both
-initial settings. This adds 24 development and 120 evaluation scenarios,
-separate from the 3600 uniform-weight scenarios and paired to the existing
-$w=0.20$ cases on those graphs. For each graph, its $2|V|$ edges will be
+initial settings. This added 24 development and 120 evaluation scenarios,
+separate from the 3,600 uniform-weight scenarios and paired to the
+$w=0.20$ cases on those graphs. For each graph, its $2|V|$ edges were
 ordered by the SHA-256 digest of the UTF-8 string
 \texttt{family|size|seed|source|destination|hetero-v1}, with literal
 family names and integer node identifiers from the graph manifest.
-Digest ties will be resolved by $(\text{source},\text{destination})$.
-The first quarter will receive $w=0.10$, the middle
+Digest ties were resolved by $(\text{source},\text{destination})$.
+The first quarter received $w=0.10$, the middle
 half $w=0.20$, and the last quarter $w=0.30$. These sizes make each count
 integral and fix the mean at $0.20$ without choosing weights from outcomes.
 In this synthetic benchmark $S_{ij}=w_{ij}$ and $\tau_{ij}=1$; the same
-independent-primitive reference and ranking metrics will apply. Paired
-differences will describe sensitivity to effective-weight heterogeneity,
+independent-primitive reference and ranking metrics applied. Paired
+differences describe sensitivity to effective-weight heterogeneity,
 not real-domain calibration or identification of the two factors. Five
 evaluation graphs per family and size limit inference; this secondary subset
-will not be merged with the primary uniform summaries.
+was not merged with the primary uniform summaries.
 
-The record will include depth, degree distributions, reachability, source
+The record included depth, degree distributions, reachability, source
 coverage, and the fraction of receivers with overlapping incoming local-origin
-lineages. In the layered family, reachability and source-layer coverage will
-be logged explicitly by graph size because the fixed $\lceil0.10|V|\rceil$
+lineages. In the layered family, reachability and source-layer coverage were
+logged explicitly by graph size because the fixed $\lceil0.10|V|\rceil$
 initial-activation rule interacts with layer width: at $|V|=20$, activating
 2 of the 4 Layer-1 nodes leaves 2 Layer-1 nodes structurally unreachable
 despite the high $62.5\%$ adjacent-layer density (similarly, at $|V|=50$,
@@ -217,180 +220,180 @@ $|V|=100$, all 10 Layer-1 nodes are activated; and at $|V|=250$, activating
 25 nodes covers all 16 Layer-1 nodes plus 9 Layer-2 nodes alongside lower
 ($13.6\%$) adjacent-layer density. Recording these structural-regime shifts
 explicitly prevents size-dependent source coverage from being conflated
-with pure scaling behavior. Structural overlap will not be equated with
-statistical dependence strength. Family comparisons will be descriptive,
+with pure scaling behavior. Structural overlap is not equated with
+statistical dependence strength. Family comparisons are descriptive,
 because depth and degree patterns differ even with equal node and edge
-counts. The fixed branch family will supply the controlled dependence
+counts. The fixed branch family supplied the controlled dependence
 manipulation.
 
-A further 12 scenarios will use the original Express 4.18.2 topology,
+A further 12 scenarios used the original Express 4.18.2 topology,
 containing 71 nodes and 128 edges. The original \texttt{nodes.csv} and
 \texttt{edges.csv} are available in the experiment repository under
 \texttt{data/software/express\_4.18.2/} and are included in this manuscript
 package. Both files match the SHA-256 hashes recorded in the historical
 paper-output manifest. The dependency JSON, OSV advisory snapshot, and
-case manifest are included alongside them. Input verification confirms
+case manifest are included alongside them. Pre-run input verification confirmed
 valid endpoints, dependency-to-dependent edge direction, acyclicity,
-and the seven advisory-origin identities; it does not constitute execution
-of the proposed stochastic benchmark.
+and the seven advisory-origin identities separately from execution
+of the stochastic benchmark.
 
 For each of the six weights above, the seven verified advisory-origin
-identities will receive controlled initial probabilities of either $0.5$
-or $1$, with other local terms zero. Real advisory severity values will
-not be interpreted as calibrated probabilities. This will be a stochastic
-experiment on real topology, not incident validation. The W8 checkpoint
-will confirm the selected input hashes, source records, and scenario
-eligibility before protocol freezing. Any unresolved eligibility issue
-will be documented and may exclude the affected case without delaying
-the controlled benchmark. Express results will remain separate from
-generated-graph averages.
+identities received controlled initial probabilities of either $0.5$
+or $1$, with other local terms zero. Real advisory severity values are
+not interpreted as calibrated probabilities. This constitutes a stochastic
+experiment on real topology rather than incident validation. Pre-freeze
+verification confirmed the selected input hashes, source records, and scenario
+eligibility prior to tagging \texttt{v2.0.0-protocol-freeze}, with no
+unresolved eligibility exclusions required. Express results remained separate
+from generated-graph averages.
 
-At $N=100{,}000$ trials, small receiving probabilities may be unresolved.
-The study will therefore preselect 48 precision-audit scenarios: evaluation
+At $N=100{,}000$ trials, small receiving probabilities may remain unresolved.
+The study therefore preselected 48 precision-audit scenarios: evaluation
 seed 1001 for every family and size, $w\in\{0.05,0.10\}$, and both
-initial-activation settings. Each will receive an additional independent
+initial-activation settings. Each received an additional independent
 $N=1{,}000{,}000$-trial reference with its own interval. Both estimates
-will be retained; this subset will be selected before outcomes are inspected.
-Coverage statements will remain per solve, not a joint guarantee for all
-solves. Zero observed activations will not be called zero true probability.
-Elsewhere unresolved differences will remain unresolved. Batching will cap
-memory; development timing will determine whether the full prospective
-inventory is feasible. Any reduction will be documented and frozen before
-evaluation outcomes, including its resulting scenario counts.
+were retained, and this subset was fixed before outcomes were inspected.
+Coverage statements remain per solve, not a joint guarantee across all
+solves. Zero observed activations are not treated as zero true probability,
+and unresolved differences remain unresolved. Batching capped
+memory, and the pre-freeze development compute pilot confirmed that the full
+scenario inventory was feasible without scenario reduction.
 
-Before evaluation, a computational pilot will use development seed 41 at
-sizes 20, 100, and 250 in each family. It will time both initial settings
-at $w=0.10$ and $0.75$, as well as the heterogeneous assignment, with staged
-1{,}000- and 10{,}000-trial batches; at least one size-250 case will run at the proposed
-100{,}000 trials if memory permits. Pilot records will distinguish graph
-generation, reference sampling, deterministic methods (including the
-published DAG lower comparator), target-specific tree construction, and
-output storage. Hardware, implementation revision,
-trials per second, edge-trial throughput, and peak memory will be recorded.
+Before held-out evaluation, a 54-configuration computational pilot used
+development seed 41 at sizes 20, 100, and 250 in each family, timing both
+initial settings at $w=0.10$ and $0.75$, as well as the heterogeneous assignment,
+with staged 1{,}000- and 10{,}000-trial batches and full 100{,}000-trial runs
+at size 250. Pilot records distinguished graph generation, reference sampling,
+deterministic methods (including the published DAG lower comparator),
+target-specific tree construction, and output storage. Hardware, implementation
+revision, trials per second, edge-trial throughput, and peak memory were
+recorded (Section~\ref{sec:v2-protocol-audit}).
 The generated-DAG reference entails 360 million trial trajectories across
-graphs with 210 edges on average, or $75.6\times10^9$ potential edge-trial
-checks under straightforward edge-by-edge execution. The 48 additional
-million-trial audits add
-$10.08\times10^9$ such checks; the 144 heterogeneous scenarios add
-$3.024\times10^9$ at 100{,}000 trials. These counts are workload estimates,
-not measured runtimes; the vectorized \texttt{uint64} bit-packed CSR kernel
+graphs with 210 edges on average, or $75.60\times10^9$ edge-trial
+checks, together with $3.024\times10^9$ checks for the 144 heterogeneous
+scenarios and $0.1536\times10^9$ checks for the 12 \texttt{Express 4.18.2}
+scenarios ($78.78\times10^9$ primary edge-trial checks). The 48 additional
+million-trial precision audits add $10.08\times10^9$ edge-trial checks,
+yielding $88.86\times10^9$ combined edge-trial checks across the full study.
+These counts are workload totals rather than scalar loop runtimes; the
+vectorized \texttt{uint64} bit-packed CSR kernel
 (Section~\ref{stochastic-reference}) evaluates 64 trials per bitwise
 register instruction in 10{,}000-trial chunks and avoids literal scalar
 edge-by-edge loops.
-Extrapolations will include the extra per-target tree costs and Two-Stage
-Certified Top-$k$ Screening timings, and will be compared
-with the compute allocation recorded before evaluation. If the plan is not
-feasible, batching or a validated equivalent implementation will be tried
-first. Any reduced scenario grid, trial count, or precision-audit inventory
-will be declared with revised interval widths and graph-level replication
-before held-out outcomes are inspected. The controlled branch family,
-family/size coverage, and independent evaluation graphs will receive
-priority over extra display work or exploratory domain expansion.
+Pilot extrapolations included the extra per-target tree costs and Two-Stage
+Certified Top-$k$ Screening timings and were compared
+with the compute allocation before evaluation (Section~\ref{sec:v2-protocol-audit}).
+Because the bit-packed CSR implementation established full-inventory
+feasibility without reduction ($4.38$~min extrapolated on 8 workers), the
+complete preregistered scenario grid, trial count, and precision-audit inventory
+were executed intact, with priority preserved for the controlled branch family,
+family/size coverage, and independent evaluation graphs over extra display work.
 
 \subsubsection{Task-Matched Comparators and Recursion Ablation}
 \label{reference-comparators}
 
-Every deterministic method will receive the same graph, $B$, and effective
-weights $w$. The comparison will include local-only scoring and the three
-recursive aggregators in Equation~(3-9). A recursion ablation will retain
-the complement-product operator but substitute original local input for
+Every deterministic method received the same graph, $B$, and effective
+weights $w$. The comparison included local-only scoring (which is trivially
+constant zero across all $B_j=0$ receiving-state candidates $C$, yielding an
+all-tied random-permutation baseline included for completeness) and the three
+recursive aggregators in Equation~(3-9). A recursion ablation retained
+the complement-product operator but substituted original local input for
 current upstream state:
 \[
 R_j^{\mathrm{local\text{-}upstream}}
 =1-(1-B_j)\prod_{i\in P(j)}(1-w_{ij}B_i).
 \eqtag{3-16}
 \]
-This condition will isolate inherited multihop state rather than be called
-an equivalent cascade solver. Recursive maximum aggregation will supply
+This condition isolates inherited multihop state rather than serving as
+an equivalent cascade solver. Recursive maximum aggregation supplies
 the strongest local-origin weighted-path comparator; an additional
 strongest-path method would duplicate it under these inputs. An arithmetic
-mean will not be required because adding a zero input can reduce its state,
+mean was excluded because adding a zero input can reduce its state,
 contrary to the selected accumulation requirement.
 
-A MIA-inspired restricted-in-arborescence comparator will also be evaluated
+A MIA-inspired restricted-in-arborescence comparator was also evaluated
 \citep{chen2010mia}. For each target $j$, reverse topological dynamic
-programming will compute the maximum positive weighted-path product from
-every ancestor to $j$. Each ancestor will retain one next edge on a maximizing
+programming computes the maximum positive weighted-path product from
+every ancestor to $j$. Each ancestor retains one next edge on a maximizing
 path, with exact ties broken consistently by node identifier. The union of
-these target-directed paths will form an in-arborescence. No positive-path
-threshold will be applied in the primary comparator. Original local $B$
-terms on retained nodes and the retained edge weights will be preserved.
-Complement-product recursion on that tree will compute the target's exact
+these target-directed paths forms an in-arborescence. No positive-path
+threshold is applied in the primary comparator. Original local $B$
+terms on retained nodes and the retained edge weights are preserved.
+Complement-product recursion on that tree computes the target's exact
 activation probability for the restricted independent-primitive process.
 Edge deletion makes this a lower bound on the full benchmark marginal.
-This will be an adaptation of MIA's tree-restriction idea to fixed receiving
-queries, not its complete greedy seed-selection algorithm. Building one tree
-per target will have a different cost from a single global scalar pass.
+This adapts MIA's tree-restriction idea to fixed receiving
+queries rather than its complete greedy seed-selection algorithm. Building one tree
+per target carries a different cost from a single global scalar pass.
 
-The nodewise lower messages of \citet[Section~4.1, Equation~22]{abbe2020}
-will provide a published-bound comparator. For this condition only, an
-always-active auxiliary source will connect to each original node $j$ by
+The nodewise lower messages of \citet[Section~4.1, Equations~21--23]{abbe2020}
+provided a published-bound comparator. For this condition only, an
+always-active auxiliary source connects to each original node $j$ by
 an independent edge of probability $B_j$; the original edges retain
 $w_{ij}$. The resulting fixed-seed live-edge process has the same original
 node marginals as Equation~(3-10). The published minimum-distance directed
-acyclic subnetwork and lower recursion will be implemented as specified,
-with its nodewise outputs compared against exact small fixtures and timed
-separately. It may delete original edges even though the input is already a
-DAG. No ordering relative to $M_j$ or $T_j$ is assumed. The journal upper
+acyclic subnetwork and lower recursion were implemented as specified,
+with their nodewise outputs verified against exact small fixtures and timed
+separately. The construction may delete original edges even though the input is already a
+DAG, and no ordering relative to $M_j$ or $T_j$ is assumed. The journal upper
 method uses length-indexed messages with a different computational cost;
-its equations will be compared in Section~\ref{cascade-bounds-prior-art},
-but the full upper algorithm is not required for the fixed-budget method
+its equations are compared in Section~\ref{cascade-bounds-prior-art},
+and the full upper algorithm was not required for the fixed-budget method
 comparison.
 
-The ancestry-aware diagnostic in Section~\ref{behavioral-evaluation} will
-also be compared with the same reference. Each recursive variant will
-compute its own upstream states. In-degree will remain a descriptive
-structural comparison; descendant count and seed-spread measures will not
-be used as receiving-probability accuracy baselines without a separately
-specified task. Exact and Monte Carlo methods will be reference solvers,
-with their precision and computational cost stated.
+The ancestry-aware diagnostic in Section~\ref{ancestry-diagnostic} was
+also compared against the same reference. Each recursive variant
+computes its own upstream states. In-degree remains a descriptive
+structural comparison; descendant count and seed-spread measures were not
+used as receiving-probability accuracy baselines without a separately
+specified task. Exact and Monte Carlo methods served as reference solvers,
+with their precision and computational cost reported explicitly.
 
 \subsubsection{Bound Tightness and Fixed-Budget Ranking Metrics}
 \label{reference-metrics}
 
-Fixed-budget selection and ranking will be the primary benchmark outcomes;
-score evaluation will characterize the analytic bracket's tightness.
-Per scenario, the study will report scalar width $R_j-M_j$, tree-refined
+Fixed-budget selection and ranking were the primary benchmark outcomes, while
+score evaluation characterized the analytic bracket's tightness.
+Per scenario, the study reported scalar width $R_j-M_j$, tree-refined
 width $R_j-T_j$, actual upper slack $R_j-\pi_j$, both lower slacks
 $\pi_j-M_j$ and $\pi_j-T_j$, mean and maximum absolute error,
 and terminal error relative to exact or estimated marginals. The guaranteed
-nonnegative GBBRPM slack will not be treated as an untested hypothesis.
-Numerical bound violations against exact references will be investigated
-as implementation or assumption defects. Node averages will first be computed within a graph;
-cross-graph summaries will give graphs equal weight and show their spread.
-Graph families, sizes, weight regimes, and source settings will be reported
-separately. Each graph will remain the replication unit; its 12 weight/source
-conditions will not be treated as independent graphs. Evaluation summaries
-will include paired method differences and their distribution across the
-20 graph replicates. Development summaries will remain separate.
-Monte Carlo intervals will accompany score discrepancies. For example,
+nonnegative GBBRPM slack was enforced as a formal invariant rather than treated as an untested hypothesis, and any
+numerical bound violation against exact references was flagged
+as an implementation or assumption defect. Node averages were first computed within each graph, and
+cross-graph summaries gave graphs equal weight while reporting their spread.
+Graph families, sizes, weight regimes, and source settings were reported
+separately. Each graph remained the replication unit; its 12 weight/source
+conditions were not treated as independent graphs. Evaluation summaries
+included paired method differences and their distribution across the
+20 graph replicates, with development summaries kept separate.
+Monte Carlo intervals accompanied score discrepancies. For example,
 a Monte Carlo interval $[L_j,U_j]$ can be intersected with the analytic
 bracket $[T_j,R_j]$ when the tree comparator is available
 (or $[M_j,R_j]$ for a scalar-only certificate). If nonempty, $[L'_j,U'_j]$ gives possible upper
-slack $[R_j-U'_j,R_j-L'_j]$. An empty intersection will be recorded as a
-sampling-coverage or implementation discrepancy, not silently repaired. A difference smaller than reference uncertainty
-will not be interpreted as a resolved advantage. Reports will include the
+slack $[R_j-U'_j,R_j-L'_j]$. Any empty intersection was recorded transparently as a
+sampling-coverage or implementation discrepancy rather than silently repaired, and any difference smaller than reference uncertainty
+was not interpreted as a resolved advantage. Reports included the
 fractions of estimated reference states and model scores at or above $0.95$,
-the existing numerical-saturation fraction, and the number of distinct score
-groups. Near-saturation and near-zero cases will not be discarded because
-they give inconvenient rankings. Bracket-certified pairwise orderings will
-be counted separately from Monte Carlo-based rank estimates.
+the numerical-saturation fraction, and the number of distinct score
+groups. Near-saturation and near-zero cases were retained rather than discarded, and
+bracket-certified pairwise orderings were counted separately from Monte Carlo-based rank estimates.
 
-Ranking evaluation will exclude nodes with positive local inputs, so that
-high supplied disturbances do not trivially dominate a receiving-state task.
-The common candidate set $C$ will contain all remaining nodes, including
-unreachable nodes. The study will report tie-aware Spearman association,
+Ranking evaluation excluded nodes with positive local inputs, so that
+high supplied disturbances did not trivially dominate a receiving-state task.
+The common candidate set $C$ contained all remaining nodes, including
+unreachable nodes. The study reported tie-aware Spearman association
 and selection at budgets $k=\max(1,\lceil f|C|\rceil)$ for
-$f\in\{0.10,0.20,0.30\}$. Exactly $k$ nodes will be selected. Boundary
-ties will be handled by averaging over 100 seeded random node-order
-permutations, shared by all methods and unrelated to reference outcomes. Permutations will
-use seed 140 and the $10^{-12}$ anchored score-tie policy stated in
+$f\in\{0.10,0.20,0.30\}$. Exactly $k$ nodes were selected, with boundary
+ties handled by averaging over 100 seeded random node-order
+permutations shared by all methods and unrelated to reference outcomes. Permutations
+used seed 140 and the $10^{-12}$ anchored score-tie policy stated in
 Section~\ref{analysis-reproducibility}.
-This policy will differ from the expanded cutoff sets used for descriptive
+This policy differs from the expanded cutoff sets used for descriptive
 Jaccard comparisons in Section~\ref{analysis-reproducibility}.
 
 For a selected set $\mathcal{T}_k$, the benchmark captured activation mass and
-selection regret will be
+selection regret are
 \[
 \begin{aligned}
 \operatorname{Capture}(\mathcal{T}_k)&=
@@ -400,35 +403,35 @@ selection regret will be
 \end{aligned}
 \eqtag{3-17}
 \]
-where $\mathcal{T}_k^*$ maximizes activation mass over $k$ candidates. Capture will
-be undefined when the denominator is zero; the all-zero case will be
-reported explicitly. Monte Carlo-based oracle membership and regret will
-be labeled estimates. A conservative bound for the difference in mass
-between two selected sets is $h$ times their symmetric-difference size;
-results unresolved at that precision will remain unresolved. These metrics
+where $\mathcal{T}_k^*$ maximizes activation mass over $k$ candidates. Capture is
+undefined when the denominator is zero, and the all-zero case is
+reported explicitly. Monte Carlo-based oracle membership and regret are
+labeled as estimates. A conservative bound for the difference in mass
+between two selected sets is $h$ times their symmetric-difference size, and
+results unresolved at that precision remain unresolved. These metrics
 concern expected node activation, not avoided loss or intervention benefit.
 
-A pairwise analysis will explicitly test whether unequal upper slack
+A pairwise analysis explicitly tested whether unequal upper slack
 reverses receiving-node order. On the same candidate set, a strict reversal
-will have $R_a>R_b+\epsilon$ but $\pi_a<\pi_b-\epsilon$, with
-$\epsilon=10^{-12}$. For Monte Carlo references, an interval-resolved reversal will
-require $U'_a<L'_b-\epsilon$ using the nonempty intersected intervals above.
-This classification will be conditional on the per-solve sampling coverage
+satisfies $R_a>R_b+\epsilon$ with $\pi_a<\pi_b-\epsilon$ at $\epsilon=10^{-12}$.
+For Monte Carlo references, an interval-resolved reversal requires
+$U'_a<L'_b-\epsilon$ using the nonempty intersected intervals above.
+This classification is conditional on the per-solve sampling coverage
 in Equation~(3-11), not an unconditional proof of reference order.
-The reversal rate will use pairs with strict model order and a resolved strict
+The reversal rate uses pairs with strict model order and a resolved strict
 reference order as its denominator. Counts and the fraction of strict-model
-pairs with resolved reference order will accompany the rate; ties and
-unresolved pairs will be reported separately. Estimated rank associations
-will remain distinct from these interval-resolved reversals. Nodewise slack and
-selection regret will also be examined alongside recorded lineage overlap,
+pairs with resolved reference order accompany the rate, while ties and
+unresolved pairs are reported separately. Estimated rank associations
+remain distinct from these interval-resolved reversals. Nodewise slack and
+selection regret were also examined alongside recorded lineage overlap,
 without assuming that more reconvergence necessarily means more error.
-Associations across unmatched graph families will be descriptive; the matched
-branch family will provide the controlled dependence comparison.
+Associations across unmatched graph families are descriptive; the matched
+branch family provided the controlled dependence comparison.
 
 For the Two-Stage Deterministic Certified Top-$k$ Screening harness
 (Section~\ref{certified-screening}), evaluated on candidate set $C$
 ($B_j=0$) across fixed budgets $k=\max(1,\lceil f|C|\rceil)$ for
-$f\in\{0.10,0.20,0.30\}$, four pre-registered metrics will be reported per
+$f\in\{0.10,0.20,0.30\}$, four pre-registered metrics were reported per
 graph family, size, weight regime, and source setting:
 \begin{enumerate}[label=\arabic*.,leftmargin=*]
 \item \textit{Stage~1 and Stage~2 deterministic resolution rate} with zero
@@ -454,31 +457,34 @@ vectorized bit-packed Monte Carlo on the same prepared CSR graphs.
 against exact $\pi_j$ on all exact-solvable fixtures (and against
 Hoeffding-intersected intervals $[L'_j,U'_j]$ on Monte Carlo scenarios)
 asserting zero certified-IN nodes outside $\mathcal{T}_k^*$ and zero
-certified-OUT nodes inside $\mathcal{T}_k^*$; any violation will be treated
+certified-OUT nodes inside $\mathcal{T}_k^*$; any violation is treated
 as a fatal implementation defect.
 \end{enumerate}
 
 To evaluate the self-diagnosing bracket-width reliability indicator
-$W_j=R_j-M_j$ (Equation~(3-14c)), the study will test empirically across
-the matched-branch, synthetic-DAG, and real-topology scenarios whether
-zero-cost $W_j$ (nodewise and via scenario-level mean, maximum, and
-top-$k$-boundary summaries) reliably flags high-distortion ($R_j-\pi_j$),
-reversal-prone, and high-regret regimes without access to $\pi_j$.
+$W_j=R_j-M_j$ (Equation~(3-14c)) and its scenario-level maximum
+$W_{\max}=\max_{j\in C} W_j$, the study tested empirically across
+the matched-branch, synthetic-DAG, and real-topology scenarios whether the
+no-extra-pass scalar width $W_j$ (nodewise and via scenario-level mean,
+maximum $W_{\max}$, and top-$k$-boundary summaries) reliably flags
+high-distortion ($R_j-\pi_j$), reversal-prone, and high-regret regimes without
+access to $\pi_j$, alongside the formal regret certificate of
+Theorem~3.3 (Equation~(3-14f)).
 Spearman rank correlation between $W_j$ and actual upper slack, together
 with threshold-screening precision and recall for identifying scenarios
-with nonzero interval-resolved reversals or selection regret, will be
+with nonzero interval-resolved reversals or selection regret, were
 reported to establish an empirical stop-or-refine guideline.
 
-The main comparisons will be paired by graph and scenario. They will ask
+The main comparisons were paired by graph and scenario. They examined
 when the analytic bounds are tight, when Two-Stage Certified Top-$k$
 Screening and $W_j$-guided refinement provide actionable deterministic
 resolution and runtime savings, and whether complement-product recursion
 improves receiving-state selection over simpler rules or the restricted-tree
-comparator. Clipped sum will remain an inexpensive comparator and outer upper bound.
-Its saturation fraction will be measured rather than presumed to make it
-uninformative. The main bracket-tightness comparison will emphasize $R$
-and $T$; their pointwise bound ordering will not imply ranking superiority. The study will also ask whether the dependence diagnostic
+comparator. Clipped sum served as an inexpensive comparator and outer upper bound,
+and its saturation fraction was measured rather than presumed to make it
+uninformative. The main bracket-tightness comparison emphasized $R$
+and $T$; their pointwise bound ordering does not imply ranking superiority. The study also examined whether the dependence diagnostic
 improves either measure without unacceptable resource growth. Negative,
-equivalent, and mixed findings will be retained. The study will describe
-an empirical applicability boundary rather than presume a correction wins
-or claim universal probabilistic accuracy for the index.
+equivalent, and mixed findings were retained, establishing
+an empirical applicability boundary rather than presuming a correction wins
+or claiming universal probabilistic accuracy for the index.

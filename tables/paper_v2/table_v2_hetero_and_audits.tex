@@ -10,7 +10,7 @@
 \toprule
 Stratum & $\Delta W$ & $\Delta(R-T)$ & $\Delta\mathrm{Regret}_{0.20}$ & $\Delta\rho(R)$ & $\Delta\mathrm{Res}_{S1}$ & $\Delta\mathrm{Res}_{S2}$ \\
 \midrule
-\multicolumn{7}{l}{\textbf{Part A: Paired Heterogeneous ($n=120$) minus Uniform $w=0.20$ Replicate Deltas (Mean $\pm$ SD)}} \\
+\multicolumn{7}{l}{\textbf{Part A: Paired Heterogeneous ($n=120$) minus Uniform $w=0.20$ Mean Replicate Deltas}} \\
 \midrule
 Forward (20 rep.) & -0.0034 & -0.0008 & -0.0004 & +0.0016 & +16.8 pp & +3.8 pp \\
 Layered (20 rep.) & -0.0051 & -0.0023 & -0.0002 & +0.0000 & +6.2 pp & +2.2 pp \\
@@ -19,7 +19,7 @@ Pref. Att. (20 rep.) & -0.0125 & -0.0045 & -0.0028 & +0.0051 & +21.9 pp & +3.9 p
 \midrule
 \multicolumn{7}{l}{\textbf{Part B: Preselected 1M-Trial Precision Audits ($n=48$, Seed 1001, $w \in \{0.05, 0.10\}$)}} \\
 \midrule
-\textbf{Stratum} & \textbf{$h_{100k}$} & \textbf{$h_{1M}$} & \textbf{Max $|\Delta\hat{\pi}|$} & \textbf{Mean $|\Delta\hat{\pi}|$} & \textbf{In $h_{1M}$ CI} & \textbf{Pair Gain} \\
+\textbf{Stratum} & \textbf{$h_{100k}$} & \textbf{$h_{1M}$} & \textbf{Mean Max $|\Delta\hat{\pi}|$} & \textbf{Mean $|\Delta\hat{\pi}|$} & \textbf{In $h_{1M}$ CI} & \textbf{Pair Gain} \\
 \midrule
 $|V|=20$ ($n=12$) & 0.0058 & 0.0018 & 0.0020 & 0.00042 & 96.7\% & +83 \\
 $|V|=50$ ($n=12$) & 0.0062 & 0.0019 & 0.0025 & 0.00037 & 97.2\% & +286 \\
@@ -29,5 +29,5 @@ $|V|=250$ ($n=12$) & 0.0068 & 0.0021 & 0.0031 & 0.00034 & 98.2\% & +1,423 \\
 \bottomrule
 \end{tabular}
 }
-\par\vspace{3pt}\parbox{0.98\linewidth}{\raggedright\scriptsize Part A compares matched heterogeneous-weight ($w \in \{0.10, 0.20, 0.30\}$, exact mean $0.20$) against uniform $w=0.20$ topologies. Part B compares independent $100\text{k}$ vs. $1\text{M}$ MC references: 100.0\% of nodes lie inside $h_{100k}$ and inside $h_{100k}+h_{1M}$, with 0 empty Hoeffding intersections, 0 reversals, and 0 false certifications across all 48 audits.}
+\par\vspace{3pt}\parbox{0.98\linewidth}{\raggedright\scriptsize Part A compares matched heterogeneous-weight ($w \in \{0.10, 0.20, 0.30\}$, exact mean $0.20$) against uniform $w=0.20$ topologies. Part B compares independent $100\text{k}$ vs. $1\text{M}$ MC references: 100.0\% of nodes lie inside $h_{100k}$ and inside $h_{100k}+h_{1M}$, with 0 empty Hoeffding intersections, 0 reversals, and 0 false certifications across all 48 audits; Mean Max $|\Delta\hat{\pi}|$ reports the mean of per-scenario maximum node discrepancies (overall worst node $0.004752$).}
 \end{table}

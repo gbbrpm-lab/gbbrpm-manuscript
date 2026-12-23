@@ -62,7 +62,7 @@
 \node[box, minimum width=4.225cm, text width=3.95cm, minimum height=2.05cm] (ad4) at (15.9875, 12.75) {%
   \textbf{Synthetic Controls}\\
   N1--N5;\, 560 branches\\
-  3,600 uniform DAGs\\
+  3,600 uniform scen.\\
   144 hetero + 12 Express\\
   Seeds 41--45 / 1001--20};
 
@@ -88,7 +88,7 @@
   \textbf{Trace \& Tie-Aware Ranker}\\
   Retain $(B_j,Q_{ij},R_j)$ traces\\
   Descending rank ($10^{-12}$ tie)\\
-  Zero-cost width $W_j=R_j-M_j$};
+  No-extra-pass width $W_j=R_j-M_j$};
 
 \draw[innerarr] (core1.east) -- (core2.west);
 \draw[innerarr] (core2.east) -- (core3.west);
@@ -140,7 +140,7 @@
 
 \node[box, minimum width=5.56cm, text width=5.26cm, minimum height=1.80cm] (out3) at (15.32, 1.18) {%
   \textbf{Reproducible Dual Artifacts}\\
-  Frozen Git tag (v2.0.0)\\
+  \texttt{v2.0.0-protocol-freeze} / \texttt{-heldout-eval}\\
   SHA-256 verified manifest\\
   USTP Thesis \& Elsevier Paper~1};
 

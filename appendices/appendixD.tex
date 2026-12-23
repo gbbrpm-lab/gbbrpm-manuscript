@@ -14,12 +14,12 @@
 
 \subsection{Status, Purpose, and Provenance}
 
-This appendix preserves selected completed exploratory findings that
-motivated the proposed evaluation. These outputs were reported in the
-pre-consultation full-study manuscript and have not been regenerated
-under every newly specified proposal convention. They demonstrate
-implementation feasibility and expose limitations; they are not the final
-results of the proposed study.
+This appendix preserves selected historical exploratory findings that
+motivated the v2.0.0 confirmatory evaluation. These outputs were reported in
+the preliminary exploratory runs preceding the v2.0.0 protocol freeze and were
+intentionally kept separate from the frozen v2.0.0 protocol conventions. They
+document early implementation feasibility and expose hydraulic limitations;
+they are distinct from the confirmatory v2.0.0 results reported in Chapter~4.
 
 The preliminary core used reconstructed N1--N5 fixture inputs and
 a frozen formulation. The restored scenario inventory contained 136 runs.
@@ -83,7 +83,7 @@ $\pm20\%$ & 0.845552 & 0.697067 & 0.935338 & 0.388833 & 0.440823\\
 \end{table}
 
 These previously reported set conventions are kept distinguishable from
-the explicit cutoff-tie protocol for planned runs. The top-20\% metric has
+the explicit cutoff-tie protocol used in the frozen v2.0.0 runs. The top-20\% metric has
 nominal $k=4$ for N5. Small perturbations produced broadly stable
 ordering, while the highest-priority membership was more sensitive.
 
@@ -100,8 +100,8 @@ The existing sparse-DAG experiment reported median timings from
 and 3000 edges, after five warm-ups and 30 repetitions.
 These implementation-specific timings do not provide a matched speed
 comparison with a hydraulic simulator, memory evidence, or a breakdown
-of validation, propagation, and sorting. The planned cost protocol will
-supply those distinctions rather than infer them from this table range.
+of validation, propagation, and sorting. The isolated v2.0.0 scalability benchmark in Section~4.6 supplies those
+distinctions rather than inferring them from this historical range.
 
 \subsection{Preliminary Hydraulic-Reference Disagreement}
 
@@ -151,13 +151,14 @@ normal-operation measurements, not independent event-response prediction.
 The prior implementation report recorded a controlled-fixture inventory,
 frozen N5 reproduction, valid imported-graph evaluation, invalid-input
 rejection, and a production frontend build. Those checks support
-implementation feasibility within the tested configuration. The planned
-study will rerun and extend engine/prototype consistency checks; it will
-not infer usability, security, field applicability, or operational
-readiness from the preliminary functional tests.
+implementation feasibility within the tested configuration. The final study reran and extended engine/prototype consistency checks
+(passing 76/76 automated checks; Section~4.1); it does not infer usability,
+security, field applicability, or operational readiness from functional tests
+alone.
 
 The member-supplied prototype update reports a stored trace contract,
 optional concurrent replay, and checks of record coverage, schedule
 dependencies, input non-mutation, and settled readout agreement. The
-proposed verification in Chapter 3 will address these items using a
-recorded prototype revision and retained test evidence.
+verification protocol in Chapter~3 addressed these items against the recorded
+prototype revision with retained automated test evidence (Section~4.1 and
+Appendix~E).
